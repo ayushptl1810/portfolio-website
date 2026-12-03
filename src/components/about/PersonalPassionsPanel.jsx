@@ -52,6 +52,8 @@ const PersonalPassionsPanel = ({ isActive }) => {
               >
                 <div className="h-48 bg-black/40 border border-white/20 rounded-xl overflow-hidden relative">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={eldenRingLogo}
                     alt="Elden Ring"
                     className="w-full h-full object-cover"
@@ -77,6 +79,8 @@ const PersonalPassionsPanel = ({ isActive }) => {
               >
                 <div className="h-48 bg-black/40 border border-white/20 rounded-xl overflow-hidden relative">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={wukongLogo}
                     alt="Black Myth Wukong"
                     className="w-full h-full object-cover"
@@ -158,6 +162,8 @@ const PersonalPassionsPanel = ({ isActive }) => {
                 }}
               >
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={clubLogo}
                   alt="Manchester United FC"
                   className="w-full h-full object-cover"

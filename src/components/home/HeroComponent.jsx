@@ -8,7 +8,15 @@ import birbRiv from "../../assets/birb.riv";
 import resumePdf from "../../assets/Resume.pdf";
 
 const Rive = lazy(async () => {
-  const riveModule = await import("@rive-app/react-canvas");
+  // Serve the Rive wasm from our own origin (hashed + cached) instead of
+  // unpkg.com; the runtime still falls back to jsdelivr if this fails.
+  const [riveModule, { RuntimeLoader }, { default: riveWasm }] =
+    await Promise.all([
+      import("@rive-app/react-canvas"),
+      import("@rive-app/canvas"),
+      import("@rive-app/canvas/rive.wasm?url"),
+    ]);
+  RuntimeLoader.setWasmUrl(riveWasm);
   const { useRive, Layout, Fit, Alignment } = riveModule;
 
   return {

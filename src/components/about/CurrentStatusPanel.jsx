@@ -202,6 +202,8 @@ const CurrentStatusPanel = ({ isActive }) => {
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-lg overflow-hidden">
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={
                       spotifyData.track.image ||
                       "https://via.placeholder.com/40x40/8B5CF6/FFFFFF?text=🎵"
@@ -241,6 +243,8 @@ const CurrentStatusPanel = ({ isActive }) => {
                   <div className="flex items-center gap-3">
                     {(lastPlayed?.image || spotifyData?.lastPlayed?.image) && (
                       <img
+                        loading="lazy"
+                        decoding="async"
                         src={
                           lastPlayed?.image || spotifyData?.lastPlayed?.image
                         }
