@@ -1,114 +1,70 @@
-// Chronological milestones shown in the ExperienceTimeline section.
-// x/y are positions in a shared 3695x900 coordinate space used to lay the
-// items out along the unwound horizontal line (see ExperienceTimeline.jsx).
-// ENTRIES MUST STAY IN CHRONOLOGICAL ORDER AND `x` MUST STAY ASCENDING —
-// the layout, spiral spacing and pan reveal are all index-driven.
-//
-// kind:
-//   "win"        — an outright first place (warm accent).
-//   "internship" — a stretch of TIME, not a placement. Rendered as a
-//                  thickened SEGMENT of the road between `spanStart` and
-//                  `spanEnd` (same coord space as x), card anchored to the
-//                  segment midpoint. `ongoing: true` means no closing cap —
-//                  the segment stays open at its leading edge because the
-//                  internship is still in progress.
-//   (unset)      — a competition placement: a single point on the line.
-export const EXPERIENCE_TIMELINE_DATA = [
+// Data for the branch graph in ExperienceTimeline.jsx. Everything is merged
+// into one chronological stream by `date` / `start` / `end` ("YYYY-MM").
+
+// Internships branch off to the RIGHT of the main line. Omit `end` while it's
+// still going — the branch then runs on to "Today" instead of rejoining.
+export const EXPERIENCE = [
   {
-    tag: "2025",
-    short: "ISRO IROC Finalist",
-    title: "Finalist, ISRO IROC ’25",
-    desc: "ISRO Robotics Challenge — a national student competition, and where the whole thing started: a drone that had to actually fly, not just work on paper.",
-    x: 250,
-    y: 120,
+    org: "IIT Bombay",
+    role: "Research Intern · Centre of Studies in Resources Engineering",
+    start: "2026-01",
+    desc: "Building an offline early-warning system for glacial lake outburst floods: an encrypted LoRa sensor buoy, a real-time alert pipeline with four severity levels, and lake-specific XGBoost risk models reaching 0.83 macro-F1.",
   },
   {
-    tag: "2025",
-    short: "Regional Finalist",
-    title: "Regional Finalist",
-    desc: "Aavishkar '25 — a project reading EEG and EMG signals to predict hunger before it's consciously felt. The first research problem chosen rather than assigned.",
-    x: 690,
-    y: 620,
-  },
-  {
-    tag: "Jan 2026 — present",
-    short: "IIT Bombay",
-    title: "Research Intern, IIT Bombay",
-    desc: "Taken on alongside a full course load back home — the first of two internships this year, and the first time the research came with a desk and a schedule attached to it.",
-    kind: "internship",
-    ongoing: true,
-    spanStart: 960,
-    spanEnd: 1300,
-    x: 1130,
-    y: 545, // taller card (ONGOING pill + left rule) — sits higher so it clears the viewport bottom
-  },
-  {
-    tag: "2026",
-    short: "2nd Runner-Up",
-    title: "2nd Runner-Up",
-    desc: "DevHacks '26 — competed against 200+ teams for a top-three finish, in a room that made every earlier competition look small.",
-    x: 1640,
-    y: 120,
-  },
-  {
-    tag: "2026",
-    short: "3rd Place",
-    title: "3rd Place",
-    desc: "DJS Sanshodhan — the hunger-state model brought back and reworked, this time placing among the top three at a dedicated research symposium.",
-    x: 2050,
-    y: 610,
-  },
-  {
-    tag: "2026 — Winner",
-    short: "IndiaNext Winner",
-    title: "Winner, IndiaNext Hackathon",
-    desc: "BuildStorm Track at KES Shroff College — first place among the competing teams, and the first outright win after a run of near-misses.",
-    kind: "win",
-    x: 2460,
-    y: 115,
-  },
-  {
-    tag: "2026",
-    short: "1st Runner-Up",
-    title: "1st Runner-Up",
-    desc: "Codefolio '26 at SPIT — second place in a competition about building portfolios, which is its own kind of fitting.",
-    x: 2890,
-    y: 155,
-  },
-  {
-    tag: "Jul 2026 — present",
-    short: "Falcon Skyworks",
-    title: "CV & AI Intern, Falcon Skyworks",
-    desc: "Computer vision and applied AI, in industry rather than research — the second internship this year, and the one where the work finally felt familiar.",
-    kind: "internship",
-    ongoing: true,
-    spanStart: 3230,
-    spanEnd: 3570,
-    x: 3400,
-    y: 545, // taller card (ONGOING pill + left rule) — sits higher so it clears the viewport bottom
+    org: "Falcon Skyworks",
+    role: "Computer Vision & AI Engineer Intern",
+    start: "2026-07",
+    end: "2026-10",
+    desc: "Raised aerial human-detection recall on VisDrone from 66.2% to 84.1% after benchmarking 15+ approaches, built a SORT-based tracker running up to 5× faster, and a COLMAP 3D-reconstruction pipeline for drone imagery.",
   },
 ];
 
-// A quiet narrative thread that runs between the milestones above — not
-// attached to any single card, just ambient text tracing the arc. `band` is
-// "upper" (above the traveled-road line) or "lower" (below it) — see
-// ExperienceTimeline.jsx's STORY_Y_UPPER/STORY_Y_LOWER. It's per-fragment
-// rather than a simple alternation because it depends on real geometry: a
-// fragment can only go "upper" where it doesn't horizontally overlap a
-// top-anchored card's content box (measured against the longest top card,
-// which runs down to y≈450 — the line's own center).
-export const EXPERIENCE_STORY_FRAGMENTS = [
-  { x: 190, band: "lower", text: "It began with a drone that had to fly — no partial credit for a good idea that stayed on the ground." },
-  { x: 470, band: "lower", text: "Then a quieter question: what the body says about hunger before the mind catches up." },
-  { x: 870, band: "upper", text: "Two finals in, and it still wasn't really about placing." },
-  { x: 1420, band: "upper", text: "Research picked up a desk, and mornings, and a schedule — the internship made it a job." },
-  { x: 1850, band: "lower", text: "The hackathons came thick after that — bigger rooms, more teams, less room to hide." },
-  { x: 2230, band: "lower", text: "The old hunger model came back around, reworked, and placed again." },
-  { x: 2660, band: "lower", text: "The first outright win landed quietly. No fireworks — just relief." },
-  { x: 3110, band: "lower", text: "By the second internship, in industry this time, it had stopped feeling like luck." },
-  { x: 3520, band: "upper", text: "Three years in, and it's still the same road — just further along it." },
+// Achievements sit on the LEFT, as points on the main line. No ranking —
+// each one carries its own result and context. `date` orders them and is
+// shown as "Mon YYYY". Same-month entries keep their order in this list.
+export const ACHIEVEMENTS = [
+  {
+    event: "ISRO IROC-U ’25",
+    result: "Finalist · Top 10 nationally",
+    date: "2025-08",
+    desc: "ISRO’s national robotics challenge for students. Built an autonomous safe-landing detection system for the drone, using altitude-adaptive image processing, obstacle detection and NED coordinate projection.",
+  },
+  {
+    event: "Aavishkar ’25",
+    result: "Regional Finalist",
+    date: "2025-12",
+    desc: "Research convention. Presented the first version of the hunger project: reading EEG and EMG signals to predict hunger before it’s consciously felt.",
+  },
+  {
+    event: "DevHacks ’26",
+    result: "2nd Runner-Up",
+    date: "2026-02",
+    desc: "200+ teams. Built ARFL, an asynchronous federated learning framework with Byzantine fault tolerance, differential privacy, and a live training dashboard.",
+  },
+  {
+    event: "DJS Sanshodhan",
+    result: "3rd Place",
+    date: "2026-03",
+    desc: "Research symposium. Presented the reworked hunger-detection model, the version that later became the published paper.",
+  },
+  {
+    event: "IndiaNext Hackathon",
+    result: "Winner · BuildStorm Track",
+    date: "2026-03",
+    desc: "At KES Shroff College. Built Cryptix, a cyber-defence platform that flags phishing, deepfakes, voice scams and prompt injection, with explainable AI and a Chrome extension.",
+  },
+  {
+    event: "Codefolio ’26",
+    result: "1st Runner-Up",
+    date: "2026-03",
+    desc: "At SPIT — second place in a competition about building portfolios, which is its own kind of fitting.",
+  },
+  {
+    event: "Multi-Modal AI Architecture for Detecting Hunger Blindness in Neurodivergent Individuals",
+    result: "Published · First author",
+    venue: "Journal of Intelligent Decision Making and Information Science",
+    link: "https://jidmis.org/index.php/jidmis/article/view/5750",
+    date: "2026-11",
+    desc: "Detects hunger vs. fullness in neurodivergent people from two forehead EEG electrodes, with no labelled training data from them. The project behind Aavishkar and Sanshodhan.",
+  },
 ];
-
-// TRACK_UNITS leaves empty space at both ends of the track: ~250 units
-// before the first item and ~295 after the last.
-export const TRACK_UNITS = 3695;

@@ -10,6 +10,8 @@ const Footer = ({ theme = "purple", basePath = "" }) => {
   const hoverColor = isEmerald ? "hover:text-emerald-300" : "hover:text-purple-300";
   const navigate = useNavigate();
   const location = useLocation();
+  // Pages ending in a "Back to Home" button sit 40px above the footer (8px here + their 32px padding).
+  const tight = ["/about", "/projects"].includes(location.pathname.replace(/\/$/, ""));
 
   const handleContactClick = () => {
     const homePath = basePath || "/";
@@ -29,7 +31,7 @@ const Footer = ({ theme = "purple", basePath = "" }) => {
   };
 
   return (
-    <footer className={`w-full py-8 px-6 md:px-20 border-t ${borderColor} bg-transparent mt-24 md:mt-32`}>
+    <footer className={`w-full py-8 px-6 md:px-20 border-t ${borderColor} bg-transparent ${tight ? "mt-2" : "mt-24 md:mt-32"}`}>
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
         
         {/* Branding & Status */}
@@ -39,7 +41,7 @@ const Footer = ({ theme = "purple", basePath = "" }) => {
           </span>
           <span aria-hidden="true" className="h-1 w-1 bg-gray-500 rounded-full" />
           <span className="text-xs font-mono text-gray-400 uppercase tracking-widest">
-            {isEmerald ? "AI Engineering" : "Full Stack Dev"}
+            AI Engineer & Researcher
           </span>
         </div>
 

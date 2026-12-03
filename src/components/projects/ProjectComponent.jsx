@@ -65,12 +65,12 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
         scrollTrigger: {
           trigger: headerRef.current,
           start: "top 95%",
-          toggleActions: "play none none reverse",
+          end: "top 70%",
+          scrub: 0.4,
         },
         y: 40,
         opacity: 0,
         scale: 0.95,
-        duration: 0.8,
         ease: GSAP_EASE_OUT,
       });
     },
@@ -84,19 +84,28 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
   // over the same transform/opacity.
   useGSAP(
     () => {
-      const cards = gridRef.current.querySelectorAll(".project-card-wrapper");
-      gsap.from(cards, {
-        scrollTrigger: {
-          trigger: gridRef.current,
-          start: "top 95%",
-          toggleActions: "play none none reverse",
-        },
-        y: 20,
+      // One scrubbed trigger per card so lower rows animate when they enter.
+      // Targets the inner .project-card-reveal so GSAP never writes the
+      // transform Framer's `layout` owns on the outer wrapper.
+      gridRef.current.querySelectorAll(".project-card-reveal").forEach((card) => {
+        gsap.from(card, {
+          scrollTrigger: {
+            trigger: card,
+            start: "top 95%",
+            end: "top 70%",
+            scrub: 0.4,
+          },
+          y: 40,
+          opacity: 0,
+          ease: GSAP_EASE_OUT,
+        });
+      });
+      // Wrapper, not the motion.button, so Framer's whileHover transform is untouched.
+      gsap.from(".projects-cta", {
+        scrollTrigger: { trigger: ".projects-cta", start: "top 95%", end: "top 75%", scrub: 0.4 },
+        y: 30,
         opacity: 0,
-        duration: 0.5,
-        stagger: 0.04,
         ease: GSAP_EASE_OUT,
-        clearProps: "all",
       });
     },
     { scope: containerRef },
@@ -140,7 +149,7 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
 
       <div
         ref={containerRef}
-        className="w-full min-h-screen px-4 sm:px-5 md:px-6 py-20 md:py-28 perspective-1000 overflow-x-hidden"
+        className={`w-full min-h-screen px-4 sm:px-5 md:px-6 pt-20 md:pt-28 ${onProjectsPage ? "pb-8" : "pb-20 md:pb-28"} perspective-1000 overflow-x-hidden`}
       >
         <div className="max-w-7xl mx-auto">
           <div ref={headerRef} className="mb-12 md:mb-16 text-center">
@@ -205,13 +214,15 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
                   transition={GRID_SPRING}
                   className="project-card-wrapper w-full"
                 >
-                  <ProjectCard project={project} theme={theme} />
+                  <div className="project-card-reveal">
+                    <ProjectCard project={project} theme={theme} />
+                  </div>
                 </motion.div>
               ))}
             </AnimatePresence>
           </div>
 
-          <div className="text-center mt-8 md:mt-12">
+          <div className="projects-cta text-center mt-8 md:mt-12">
             <motion.button
               type="button"
               onClick={

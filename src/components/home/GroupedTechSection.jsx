@@ -48,7 +48,8 @@ function GroupedTechSection({ groups = [], title, description }) {
           scrollTrigger: {
             trigger: block,
             start: "top 88%",
-            toggleActions: "play none none reverse",
+            end: "top 60%",
+            scrub: 0.4,
           },
         });
 

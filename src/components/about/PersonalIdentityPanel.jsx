@@ -7,7 +7,7 @@ import { EASE_INOUT } from "../../utils/motion";
 const PersonalIdentityPanel = ({
   isActive,
   links,
-  role = "Full Stack Developer",
+  role = "AI Engineer & Researcher",
 }) => {
   return (
     <motion.div

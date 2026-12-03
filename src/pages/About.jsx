@@ -33,7 +33,7 @@ const About = () => {
       <IncomingTransition />
       <section
         ref={containerRef}
-        className="w-full min-h-screen py-20 md:py-28 relative overflow-hidden"
+        className="w-full min-h-screen pt-20 md:pt-28 pb-8 relative overflow-hidden"
       >
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6">
           {/* Section Header */}
@@ -49,7 +49,7 @@ const About = () => {
             </h1>
             <div className="h-1 w-24 bg-gradient-to-r from-blue-400 to-purple-400 rounded-full mx-auto mb-6" />
             <p className="text-base sm:text-lg text-gray-300 max-w-3xl mx-auto font-body">
-              Exploring the frontiers of development, one innovation at a time
+              Building learning systems that hold up when conditions change
             </p>
           </motion.div>
 
@@ -63,9 +63,9 @@ const About = () => {
               viewport={{ once: true, amount: 0.1 }}
               transition={{ duration: 0.8, ease: EASE_OUT }}
             >
-              <div className="flex-1 space-y-8">
+              <div className="flex-1 flex flex-col gap-6 md:gap-8">
                 <PersonalIdentityPanel
-                  role="Full-Stack Developer & AI Engineer"
+                  role="AI Engineer & Researcher"
                   links={{
                     spotify:
                       "https://open.spotify.com/user/31xc7fhc4lr4asucvkoopjpc3ete",
@@ -89,10 +89,9 @@ const About = () => {
                   <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/10 to-blue-500/10 opacity-0 hover:opacity-100 transition-opacity duration-300" />
                   <div className="relative z-10">
                     <div className="text-center mb-4">
-                      <h4 className="text-xl font-bold text-white mb-2 font-display">
+                      <h4 className="text-xl font-bold text-white font-display">
                         Education
                       </h4>
-                      <div className="h-1 w-12 bg-gradient-to-r from-blue-400 to-purple-400 rounded-full mx-auto" />
                     </div>
                     <div className="space-y-4">
                       <div className="text-left">
@@ -101,7 +100,7 @@ const About = () => {
                             IIT Madras
                           </h5>
                           <span className="text-purple-400 text-xs font-mono bg-purple-400/10 px-2 py-1 rounded font-ui">
-                            CGPA: 8.06
+                            CGPA: 7.72
                           </span>
                         </div>
                         <p className="text-blue-400 text-xs font-medium mb-1 font-body">
@@ -115,7 +114,7 @@ const About = () => {
                             Dwarkadas J. Sanghvi College
                           </h5>
                           <span className="text-green-400 text-xs font-mono bg-green-400/10 px-2 py-1 rounded font-ui">
-                            CGPA: 9.33
+                            CGPA: 9.24
                           </span>
                         </div>
                         <p className="text-blue-400 text-xs font-medium mb-1 font-body">
@@ -166,54 +165,37 @@ const About = () => {
                 <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-500/10 to-blue-500/10 opacity-0 hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative z-10">
                   <div className="text-center mb-6">
-                    <h3 className="text-2xl font-bold text-white mb-4 font-display">
+                    <h3 className="text-2xl font-bold text-white font-display">
                       About Me
                     </h3>
-                    <div className="h-1 w-16 bg-gradient-to-r from-blue-400 to-purple-400 rounded-full mx-auto mb-4" />
                   </div>
                   <div className="space-y-4 text-gray-300 text-sm leading-relaxed font-body max-w-prose mx-auto">
                     <p>
-                      I'm a passionate Full Stack Developer with a love for
-                      creating elegant, user-centric web applications. My
-                      journey in tech started with curiosity and has evolved
-                      into a deep appreciation for clean code and innovative
-                      solutions.
+                      Hi, I'm Ayush. I'm a final-year Computer Science (Data
+                      Science) student at DJ Sanghvi in Mumbai, doing a BS in
+                      Data Science at IIT Madras alongside it, and I spend most
+                      of my time on AI research.
                     </p>
                     <p>
-                      When I'm not coding, you'll find me exploring new
-                      technologies, contributing to open source projects, or
-                      diving into the latest development trends. I believe in
-                      continuous learning and pushing the boundaries of what's
-                      possible on the web.
+                      I work on learning systems that have to keep working after
+                      the conditions they were trained under change: a new task
+                      that makes a model forget the old one, or a system that
+                      looked perfect in simulation and falls apart in the real
+                      world. The question underneath it all: which parts of a
+                      learning system are actually doing the work, and what
+                      happens to them when the ground shifts?
                     </p>
                     <p>
-                      My approach combines technical expertise with creative
-                      problem-solving, always keeping the end user in mind.
-                      Every project is an opportunity to learn, grow, and create
-                      something meaningful.
+                      Most of my research is about forgetting. FAF-R, my method
+                      now under review at Machine Learning (Springer), protects
+                      what a model already knows by training only the parts a new
+                      task needs. I've also built a pipeline where an LLM proposes
+                      reward rules for federated learning and formal solvers check
+                      that no participant can game them, and my first paper
+                      detected hunger blindness in neurodivergent people from a
+                      single EEG channel. I learn most things the same way: by
+                      building them.
                     </p>
-                  </div>
-                  <div className="mt-6 pt-4 border-t border-white/10">
-                    <h4 className="text-white font-semibold mb-3 text-center font-ui">
-                      Tech Stack
-                    </h4>
-                    <div className="flex flex-wrap justify-center gap-2 max-w-xl mx-auto">
-                      {[
-                        "React",
-                        "Node.js",
-                        "Next.js",
-                        "Flask",
-                        "MongoDB",
-                        "Deployment",
-                      ].map((tech) => (
-                        <span
-                          key={tech}
-                          className="px-3 py-1 bg-white/10 border border-white/20 rounded-full text-[11px] sm:text-xs text-white font-ui"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
                   </div>
                 </div>
                 <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">

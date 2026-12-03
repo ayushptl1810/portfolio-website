@@ -127,7 +127,7 @@ const CurrentStatusPanel = ({ isActive }) => {
 
   return (
     <motion.div
-      className={`relative bg-zinc-950/70 backdrop-blur-md border border-white/10 rounded-xl p-6 md:p-8 shadow-lg transition-all duration-300 h-full ${
+      className={`relative bg-zinc-950/70 backdrop-blur-md border border-white/10 rounded-xl p-6 md:p-8 shadow-lg transition-all duration-300 h-full flex flex-col justify-center ${
         isActive ? "border-green-400/50 shadow-green-500/20" : ""
       }`}
       whileHover={{
@@ -314,29 +314,12 @@ const CurrentStatusPanel = ({ isActive }) => {
                 Learning Focus
               </div>
               <div className="text-white font-medium text-sm font-ui">
-                Unreal Engine & Unity
+                AI Research
               </div>
               <div className="text-gray-400 text-xs font-body">
-                Starting Soon
+                Ongoing
               </div>
             </div>
-          </div>
-        </motion.div>
-
-        {/* Quantum Flux Indicator */}
-        <motion.div
-          className="mt-4 flex items-center justify-between"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.8 }}
-        >
-          <div className="text-xs text-gray-400 font-ui">System Status:</div>
-          <div className="flex items-center space-x-2">
-            <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-            <span className="text-green-400 text-xs font-medium font-ui">
-              Stable
-            </span>
           </div>
         </motion.div>
       </div>

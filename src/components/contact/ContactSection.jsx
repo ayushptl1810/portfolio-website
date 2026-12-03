@@ -55,12 +55,12 @@ function ContactSection({ theme = "default" }) {
         scrollTrigger: {
           trigger: contentRef.current,
           start: "top 90%",
-          toggleActions: "play none none reverse",
+          end: "top 60%",
+          scrub: 0.4,
         },
         y: 40,
         opacity: 0,
         stagger: 0.08,
-        duration: 0.6,
         ease: GSAP_EASE_OUT,
       });
     },
@@ -76,7 +76,7 @@ function ContactSection({ theme = "default" }) {
     <section
       id="contact"
       ref={containerRef}
-      className="py-20 md:py-28 relative overflow-hidden"
+      className="pt-20 md:pt-28 pb-6 md:pb-8 relative overflow-hidden"
     >
       <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6">
         <div ref={contentRef} className="text-center">
