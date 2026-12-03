@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { getProjectRoutes } from "./lib/routes.js";
 
@@ -8,37 +9,60 @@ const rootDir = path.resolve(__dirname, "..");
 
 const SITE_URL = "https://www.ayush.info";
 
-// Some project names contain "&" (e.g. "StackIt - Community Q&A Forum"),
-// which is a valid path character but must be escaped inside XML text.
 const escapeXml = (value) => value.replace(/&/g, "&amp;");
 
-const projectRoutesFlat = getProjectRoutes();
+// Google only trusts <lastmod> when it matches real changes, and ignores
+// <changefreq>/<priority> entirely. So lastmod = last commit touching the
+// page's source; if git history isn't available (shallow or missing clone on
+// the build host), it's omitted rather than faked.
+const git = (args) =>
+  execFileSync("git", args, {
+    cwd: rootDir,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).trim();
 
-const today = new Date().toISOString().split("T")[0];
+function lastCommitDate(sources) {
+  try {
+    if (git(["rev-parse", "--is-shallow-repository"]) !== "false") return null;
+    return git(["log", "-1", "--format=%cs", "--", ...sources]) || null;
+  } catch {
+    return null;
+  }
+}
+
+const PROJECT_SOURCES = ["src/utils/ProjectList.js", "src/pages/ProjectDetail.jsx"];
 
 const staticRoutes = [
-  { loc: "/", changefreq: "monthly", priority: "1.0" },
-  { loc: "/about", changefreq: "monthly", priority: "0.8" },
-  { loc: "/projects", changefreq: "weekly", priority: "0.8" },
+  {
+    loc: "/",
+    sources: [
+      "src/pages/Home.jsx",
+      "src/components/home",
+      "src/components/experience",
+      "src/utils/ProjectList.js",
+    ],
+  },
+  { loc: "/about", sources: ["src/pages/About.jsx", "src/components/about"] },
+  { loc: "/projects", sources: ["src/pages/Projects.jsx", ...PROJECT_SOURCES] },
 ];
 
-const projectRoutes = projectRoutesFlat.map((loc) => ({
+const projectRoutes = getProjectRoutes().map((loc) => ({
   loc,
-  changefreq: "monthly",
-  priority: "0.8",
+  sources: PROJECT_SOURCES,
 }));
 
 const allRoutes = [...staticRoutes, ...projectRoutes];
 
 const urlEntries = allRoutes
-  .map(
-    ({ loc, changefreq, priority }) => `  <url>
-    <loc>${escapeXml(SITE_URL + loc)}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
-  </url>`
-  )
+  .map(({ loc, sources }) => {
+    const lastmod = lastCommitDate(sources);
+    return `  <url>
+    <loc>${escapeXml(SITE_URL + loc)}</loc>${
+      lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""
+    }
+  </url>`;
+  })
   .join("\n");
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

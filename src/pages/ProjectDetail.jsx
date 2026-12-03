@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { usePageSEO, toAbsoluteAssetUrl } from "../hooks/usePageSEO";
 import { motion } from "framer-motion";
 import { FaGithub, FaExternalLinkAlt, FaArrowLeft } from "react-icons/fa";
@@ -8,7 +8,7 @@ import { ProjectList } from "../utils/ProjectList";
 import ReactMarkdown from "react-markdown";
 import DeviceFrame from "../components/shared/DeviceFrame";
 import TerminalWindow from "../components/shared/TerminalWindow";
-import ProjectStructuredData from "../components/shared/ProjectStructuredData";
+import { slugify } from "../utils/slugify";
 
 // Helper for smart fallback
 const isAIProject = (tags) => {
@@ -47,22 +47,17 @@ const ProjectDetail = () => {
   const { owner, repoName } = getGitHubInfo(project?.github_url);
   const { readme, loading, error } = useReadme(owner, repoName);
 
-  const location = useLocation();
   const basePath = "";
 
   useEffect(() => {
     // Find project by name from ProjectList
     const foundProject = ProjectList.find(
-      (p) => p.name.toLowerCase().replace(/\s+/g, "-") === projectName
+      (p) => slugify(p.name) === projectName
     );
 
-    if (foundProject) {
-      setProject(foundProject);
-    } else {
-      // Redirect to projects page if project not found
-      navigate(`${basePath}/projects`);
-    }
-  }, [projectName, navigate, basePath]);
+    if (foundProject) setProject(foundProject);
+    else navigate("/404", { replace: true });
+  }, [projectName, navigate]);
 
   usePageSEO(
     project ? `${project.name}` : "Project Details",
@@ -70,9 +65,7 @@ const ProjectDetail = () => {
     { image: toAbsoluteAssetUrl(project?.image) }
   );
 
-  if (!project) {
-    return null; // Will redirect
-  }
+  if (!project) return null; // redirecting to /404
 
   const handleBack = () => {
     navigate(`${basePath}/projects`);
@@ -80,7 +73,6 @@ const ProjectDetail = () => {
 
   return (
     <section className="w-full min-h-screen py-24 relative">
-      <ProjectStructuredData project={project} path={location.pathname} />
       <div className="relative z-10 max-w-7xl mx-auto px-6">
         {/* Project Header */}
         <motion.div
@@ -331,10 +323,12 @@ const ProjectDetail = () => {
                 <ReactMarkdown
                   components={{
                     // Custom styling for different markdown elements
+                    // README's own "# Title" renders as h2: the page already
+                    // has its h1 (the project name), and one h1 per page.
                     h1: ({ children }) => (
-                      <h1 className="text-3xl font-bold text-white mb-4 mt-6 font-display">
+                      <h2 className="text-3xl font-bold text-white mb-4 mt-6 font-display">
                         {children}
-                      </h1>
+                      </h2>
                     ),
                     h2: ({ children }) => (
                       <h2 className="text-2xl font-bold text-white mb-3 mt-5 font-display">

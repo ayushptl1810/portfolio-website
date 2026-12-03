@@ -138,6 +138,11 @@ app.get("/api/ping", apiLimiter, (req, res) => {
   res.json({ ok: true, ts: Date.now() });
 });
 
+// The SPA's not-found page: real 404 status so crawlers don't index it.
+app.get("/404", (req, res) => {
+  res.status(404).sendFile(join(__dirname, "dist", "index.html"));
+});
+
 // Serve React app for all other routes
 app.get("*", (req, res) => {
   try {

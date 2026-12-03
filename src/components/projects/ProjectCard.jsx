@@ -2,6 +2,7 @@ import React from "react";
 import { FaGithub } from "react-icons/fa";
 import { HiOutlineExternalLink } from "react-icons/hi";
 import { Link } from "react-router-dom";
+import { slugify } from "../../utils/slugify";
 import { motion } from "framer-motion";
 
 /*
@@ -182,9 +183,7 @@ function ProjectCard({ project, theme = "default" }) {
               transition={{ duration: 0.2 }}
             >
               <Link
-                to={`${basePath}/projects/${name
-                  .toLowerCase()
-                  .replace(/\s+/g, "-")}`}
+                to={`${basePath}/projects/${slugify(name)}`}
                 className={`flex items-center justify-center gap-2 px-4 py-2 md:px-5 md:py-2.5 bg-gradient-to-r ${
                   isEmerald
                     ? "from-emerald-500 to-cyan-600"

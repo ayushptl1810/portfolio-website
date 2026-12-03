@@ -1,6 +1,5 @@
 import { usePageSEO } from "../hooks/usePageSEO";
 import { useScrollToContact } from "../hooks/useScrollToContact";
-import { STATIC_PAGE_META } from "../utils/seoDefaults";
 import HeroComponent from "../components/home/HeroComponent";
 import GroupedTechSection from "../components/home/GroupedTechSection";
 import ProjectComponent from "../components/projects/ProjectComponent";
@@ -17,7 +16,7 @@ function Home() {
   // there's a single identity instead of two personas.
   const featuredIds = ["web-2", "ai-1", "web-10", "ai-2"];
 
-  usePageSEO(STATIC_PAGE_META.home.title, STATIC_PAGE_META.home.description);
+  usePageSEO();
   useScrollToContact();
 
   return (

@@ -1,5 +1,4 @@
 import React, { useRef } from "react";
-import { usePageSEO } from "../../hooks/usePageSEO";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGSAP } from "@gsap/react";
@@ -42,13 +41,6 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
     onProjectsPage && activeFilter !== "all" ?
       baseDataset.filter((p) => p.categories?.includes(activeFilter))
     : baseDataset;
-
-  usePageSEO(
-    onProjectsPage ? "My Projects" : null,
-    onProjectsPage ?
-      "A comprehensive list of web and AI projects developed by Ayush Patel, featuring full-stack applications and intelligent systems."
-    : null,
-  );
 
   React.useEffect(() => {
     const fromTransition = location.state?.fromTransition;

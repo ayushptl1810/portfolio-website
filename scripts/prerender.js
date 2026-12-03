@@ -11,9 +11,15 @@ import {
   DEFAULT_IMAGE,
   HOME_H1,
   PERSON_SCHEMA,
+  WEBSITE_SCHEMA,
+  PROFILE_PAGE_SCHEMA,
   STATIC_PAGE_META,
   buildProjectSchema,
 } from "../src/utils/seoDefaults.js";
+import {
+  EXPERIENCE,
+  ACHIEVEMENTS,
+} from "../src/components/experience/experienceTimelineData.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -68,21 +74,82 @@ function injectBeforeHeadClose(html, markup) {
   return html.replace("</head>", `${markup}</head>`);
 }
 
-function renderFallbackContent({ h1, description, tags, links }) {
-  const tagsHtml = tags?.length
-    ? `<ul>${tags.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>`
+// The fallback below is the real page content in plain HTML. React replaces
+// it on load, but crawlers that don't run JS (GPTBot, ClaudeBot,
+// PerplexityBot...) only ever see this, so it carries the facts and links.
+const NAV_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/projects", label: "Projects" },
+];
+
+const anchor = ({ href, label }) =>
+  `<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
+
+const section = (heading, items) =>
+  items.length
+    ? `<section><h2>${escapeHtml(heading)}</h2><ul>${items
+        .map((item) => `<li>${item}</li>`)
+        .join("")}</ul></section>`
     : "";
-  const linksHtml = links?.length
-    ? links
-        .map(
-          ({ href, label }) =>
-            `<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`
-        )
-        .join(" ")
-    : "";
-  return `<div id="root"><main><h1>${escapeHtml(
+
+const formatMonth = (ym) => {
+  const [year, month] = ym.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1)).toLocaleString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+};
+
+const experienceSection = () =>
+  section(
+    "Experience",
+    EXPERIENCE.map(
+      ({ org, role, start, end, desc }) =>
+        `<strong>${escapeHtml(role)}</strong>, ${escapeHtml(org)} (${formatMonth(
+          start
+        )} – ${end ? formatMonth(end) : "Present"}). ${escapeHtml(desc)}`
+    )
+  );
+
+const achievementsSection = () =>
+  section(
+    "Achievements & Publications",
+    ACHIEVEMENTS.map(
+      ({ event, result, venue, link, date, desc }) =>
+        `<strong>${
+          link ? anchor({ href: link, label: event }) : escapeHtml(event)
+        }</strong>: ${escapeHtml(result)}${
+          venue ? `, ${escapeHtml(venue)}` : ""
+        } (${formatMonth(date)}). ${escapeHtml(desc)}`
+    )
+  );
+
+const projectsSection = (projects) =>
+  section(
+    "Projects",
+    projects.map(
+      (p) =>
+        `${anchor({ href: `/projects/${p.slug}`, label: p.name })}: ${escapeHtml(
+          p.description
+        )}`
+    )
+  );
+
+const profilesSection = () =>
+  section(
+    "Profiles",
+    PERSON_SCHEMA.sameAs.map((href) =>
+      anchor({ href, label: new URL(href).hostname.replace(/^www\./, "") })
+    )
+  );
+
+function renderFallbackContent({ h1, description, sections = [] }) {
+  const nav = `<nav>${NAV_LINKS.map(anchor).join(" · ")}</nav>`;
+  return `<div id="root"><main>${nav}<h1>${escapeHtml(
     h1
-  )}</h1><p>${escapeHtml(description)}</p>${tagsHtml}${linksHtml}</main></div>`;
+  )}</h1><p>${escapeHtml(description)}</p>${sections.join("")}</main></div>`;
 }
 
 function buildRouteData({ manifest, webProjects, aiProjects }) {
@@ -102,10 +169,15 @@ function buildRouteData({ manifest, webProjects, aiProjects }) {
         title: DEFAULT_TITLE,
         description: DEFAULT_DESCRIPTION,
         image: DEFAULT_IMAGE,
-        jsonLd: [PERSON_SCHEMA],
+        jsonLd: [PERSON_SCHEMA, WEBSITE_SCHEMA],
         fallback: renderFallbackContent({
           h1: HOME_H1,
           description: DEFAULT_DESCRIPTION,
+          sections: [
+            experienceSection(),
+            achievementsSection(),
+            profilesSection(),
+          ],
         }),
       };
     }
@@ -125,31 +197,43 @@ function buildRouteData({ manifest, webProjects, aiProjects }) {
         fallback: renderFallbackContent({
           h1: project.name,
           description: project.description,
-          tags: project.tags,
-          links: [
-            project.github_url && {
-              href: project.github_url,
-              label: "Source Code",
-            },
-            project.deployed_url && {
-              href: project.deployed_url,
-              label: "Live Demo",
-            },
-          ].filter(Boolean),
+          sections: [
+            section("Tech Stack", project.tags.map(escapeHtml)),
+            section(
+              "Links",
+              [
+                project.github_url && {
+                  href: project.github_url,
+                  label: "Source Code",
+                },
+                project.deployed_url && {
+                  href: project.deployed_url,
+                  label: "Live Demo",
+                },
+                { href: "/projects", label: "All projects by Ayush Patel" },
+              ]
+                .filter(Boolean)
+                .map(anchor)
+            ),
+          ],
         }),
       };
     }
 
     const staticMeta = staticMetaByRoute[route];
     if (staticMeta) {
+      const isAbout = route === "/about";
       return {
         title: `${staticMeta.title} | Ayush Patel`,
         description: staticMeta.description,
         image: DEFAULT_IMAGE,
-        jsonLd: [PERSON_SCHEMA],
+        jsonLd: [isAbout ? PROFILE_PAGE_SCHEMA : PERSON_SCHEMA],
         fallback: renderFallbackContent({
           h1: staticMeta.title,
           description: staticMeta.description,
+          sections: isAbout
+            ? [profilesSection()]
+            : [projectsSection([...webProjects, ...aiProjects])],
         }),
       };
     }

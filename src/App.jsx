@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import PageTransitionManager from "./transitions/PageTransitionManager";
 
 // Layouts
@@ -12,6 +12,7 @@ const ProjectComponent = lazy(
   () => import("./components/projects/ProjectComponent"),
 );
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 import { MixedProjectList } from "./utils/ProjectList";
 
@@ -68,6 +69,9 @@ function App() {
               />
               <Route path="projects/:projectName" element={<ProjectDetail />} />
             </Route>
+            <Route path="404" element={<NotFound />} />
+            {/* Any unknown path lands on /404, which the server answers with a real 404 status. */}
+            <Route path="*" element={<Navigate to="/404" replace />} />
           </Routes>
         </Suspense>
       </PageTransitionManager>
