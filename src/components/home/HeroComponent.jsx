@@ -1,47 +1,29 @@
-import { Suspense, useEffect, useState, lazy, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { FaGithub, FaLinkedin, FaEnvelope, FaDownload } from "react-icons/fa";
 import { motion } from "framer-motion";
 import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "../../utils/gsapConfig";
 import { GSAP_EASE_OUT, GSAP_EASE_INOUT, EASE_INOUT } from "../../utils/motion";
-import birbRiv from "../../assets/birb.riv";
 import resumePdf from "../../assets/Resume.pdf";
+// Pre-rendered from scripts/room/scene.js (see that file to re-bake).
+import room1xAvif from "../../assets/hero-room@1x.avif";
+import room2xAvif from "../../assets/hero-room@2x.avif";
+import room1xWebp from "../../assets/hero-room@1x.webp";
+import room2xWebp from "../../assets/hero-room@2x.webp";
 
-const Rive = lazy(async () => {
-  // Serve the Rive wasm from our own origin (hashed + cached) instead of
-  // unpkg.com; the runtime still falls back to jsdelivr if this fails.
-  const [riveModule, { RuntimeLoader }, { default: riveWasm }] =
-    await Promise.all([
-      import("@rive-app/react-canvas"),
-      import("@rive-app/canvas"),
-      import("@rive-app/canvas/rive.wasm?url"),
-    ]);
-  RuntimeLoader.setWasmUrl(riveWasm);
-  const { useRive, Layout, Fit, Alignment } = riveModule;
-
-  return {
-    default: () => {
-      const { RiveComponent } = useRive({
-        src: birbRiv,
-        layout: new Layout({
-          fit: Fit.Cover,
-          alignment: Alignment.Center,
-        }),
-        autoplay: true,
-      });
-      return (
-        <div className="w-full h-full flex items-center justify-center">
-          <div className="w-96 h-96">
-            <RiveComponent className="w-full h-full" />
-          </div>
-        </div>
-      );
-    },
-  };
-});
+const DESKTOP = "(min-width: 768px)";
 
 function HeroComponent() {
   const [reducedMotion, setReducedMotion] = useState(false);
+  // Not just CSS-hidden: phones never fetch the image.
+  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia(DESKTOP).matches);
+
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP);
+    const update = () => setIsDesktop(mq.matches);
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
+  }, []);
   const containerRef = useRef(null);
   const leftContentRef = useRef(null);
   const rightContentRef = useRef(null);
@@ -92,7 +74,7 @@ function HeroComponent() {
         passive: true,
       });
 
-      // 2. Floating Rive Animation
+      // 2. Gentle float for the room
       gsap.to(rightContentRef.current, {
         y: 15,
         duration: 3,
@@ -253,29 +235,28 @@ function HeroComponent() {
           </div>
         </motion.div>
 
-        {/* Rive Animation Right Side */}
-        {!reducedMotion && (
-          <motion.div
-            ref={rightContentRef}
-            className="hidden md:flex md:w-1/2 h-[60vh] md:h-screen relative items-center justify-center z-0"
-          >
-            <Suspense
-              fallback={
-                <div className="w-full h-full flex items-center justify-center text-white">
-                  Loading animation...
-                </div>
-              }
-            >
-              {/* Static scale-up. The gentle float is owned solely by the
-                  GSAP `y` yoyo above so transforms don't compound. */}
-              <div style={{ transform: "scale(1.25)" }}>
-                <div className="w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96">
-                  <Rive />
-                </div>
-              </div>
-            </Suspense>
-          </motion.div>
-        )}
+        {/* Decorative 3D room, right side */}
+        <motion.div
+          ref={rightContentRef}
+          className="hidden md:flex md:w-1/2 h-[60vh] md:h-screen relative items-center justify-center z-0"
+        >
+          {isDesktop && (
+            <picture className="flex w-full justify-center">
+              <source type="image/avif" srcSet={`${room1xAvif} 1x, ${room2xAvif} 2x`} />
+              <source type="image/webp" srcSet={`${room1xWebp} 1x, ${room2xWebp} 2x`} />
+              <img
+                src={room1xWebp}
+                alt=""
+                aria-hidden="true"
+                width={624}
+                height={580}
+                decoding="async"
+                draggable={false}
+                className="w-[87%] h-auto max-h-[70vh] object-contain select-none"
+              />
+            </picture>
+          )}
+        </motion.div>
       </div>
     </>
   );

@@ -24,7 +24,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           "react-vendor": ["react", "react-dom", "react-router-dom"],
-          // Rive stays out: it's lazy-loaded by the hero only.
           "animation-vendor": ["framer-motion"],
         },
       },

@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- Dev-only: renders the hero room and downloads it as a PNG. -->
+<body style="background:#222;margin:0">
+  <script type="module">
+    import { renderRoom } from "./scene.js";
+    // 2x the on-screen box (about 720x640 at 1440 wide).
+    const canvas = renderRoom(1440, 1280);
+    canvas.style.width = "720px";
+    document.body.append(canvas);
+    const a = document.createElement("a");
+    a.download = "hero-room.png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+    window.bakedRoom = a.href;
+  </script>
+</body>

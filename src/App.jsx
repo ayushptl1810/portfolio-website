@@ -15,7 +15,6 @@ const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 import { MixedProjectList } from "./utils/ProjectList";
-import birbRiv from "./assets/birb.riv";
 
 /**
  * BackgroundPrefetcher - Quietly imports other routes after initial load
@@ -30,12 +29,6 @@ const BackgroundPrefetcher = () => {
       import("./components/projects/ProjectComponent");
       import("./pages/ProjectDetail");
       import("./pages/Home");
-
-      // Warm the hero's Rive file at low priority (hashed URL).
-      const link = document.createElement("link");
-      link.rel = "prefetch";
-      link.href = birbRiv;
-      document.head.appendChild(link);
     }, 500);
     return () => clearTimeout(timer);
   }, []);
