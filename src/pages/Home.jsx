@@ -1,34 +1,36 @@
-import React, { useState } from "react";
 import { usePageSEO } from "../hooks/usePageSEO";
-import { STATIC_PAGE_META } from "../utils/seoDefaults";
+import { useScrollToContact } from "../hooks/useScrollToContact";
 import HeroComponent from "../components/home/HeroComponent";
-import TechnologiesComponent from "../components/home/TechnologiesComponent";
+import GroupedTechSection from "../components/home/GroupedTechSection";
 import ProjectComponent from "../components/projects/ProjectComponent";
+import ExperienceTimeline from "../components/experience/ExperienceTimeline";
 import ContactSection from "../components/contact/ContactSection";
 import IncomingTransition from "../transitions/IncomingTransition";
-import ChatButton from "../components/chat/ChatButton";
-import ChatWidget from "../components/chat/ChatWidget";
 
-import { WebTechStack } from "../utils/TechnologyList";
-import { WebProjectList } from "../utils/ProjectList";
+import { AllTechGroups } from "../utils/TechnologyGroups";
+import { ProjectList } from "../utils/ProjectList";
 
 function Home() {
-  const featuredIds = ["web-2", "web-10", "web-11", "web-8"]; // Web Projects: Zoom Trip, StackIt, Zentry, ToDo
-  const [chatOpen, setChatOpen] = useState(false);
+  // Zoom Trip, StackIt, Zentry, ToDo (web) + Virtual Teaching Assistant,
+  // Data Analyst Agent, and two more (AI) — one mixed showcase now that
+  // there's a single identity instead of two personas.
+  const featuredIds = ["web-2", "ai-1", "web-10", "ai-2"];
 
-  usePageSEO(STATIC_PAGE_META.home.title, STATIC_PAGE_META.home.description);
+  usePageSEO();
+  useScrollToContact();
 
   return (
     <>
       <IncomingTransition />
       <HeroComponent />
-      <TechnologiesComponent technologies={WebTechStack} />
-      <ProjectComponent ids={featuredIds} projectList={WebProjectList} />
+      <GroupedTechSection
+        groups={AllTechGroups}
+        title="Technologies I Work With"
+        description="A comprehensive overview of the tools, languages, and frameworks I use to bring ideas to life."
+      />
+      <ProjectComponent ids={featuredIds} projectList={ProjectList} />
+      <ExperienceTimeline />
       <ContactSection />
-
-      {/* Chat Interface */}
-      <ChatWidget open={chatOpen} onClose={() => setChatOpen(false)} />
-      <ChatButton open={chatOpen} onToggle={() => setChatOpen((v) => !v)} />
     </>
   );
 }

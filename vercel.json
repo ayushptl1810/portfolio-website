@@ -31,9 +31,67 @@
     }
   ],
   "routes": [
-    { "handle": "filesystem" },
-    { "src": "/api/(.*)", "dest": "/api/$1" },
-    { "src": "/callback", "dest": "/api/callback" },
-    { "src": "/(.*)", "dest": "/index.html" }
+    {
+      "src": "/projects/zoom-trip---3d-globe-explorer/?",
+      "status": 308,
+      "headers": {
+        "Location": "/projects/zoom-trip-3d-globe-explorer"
+      }
+    },
+    {
+      "src": "/projects/stackit---community-q(?:&|%26)a-forum/?",
+      "status": 308,
+      "headers": {
+        "Location": "/projects/stackit-community-qa-forum"
+      }
+    },
+    {
+      "src": "/projects/ambrosia---global-flood-intelligence-platform/?",
+      "status": 308,
+      "headers": {
+        "Location": "/projects/ambrosia-global-flood-intelligence-platform"
+      }
+    },
+    {
+      "src": "/projects/cryptix---ai-powered-cyber-defense-platform/?",
+      "status": 308,
+      "headers": {
+        "Location": "/projects/cryptix-ai-powered-cyber-defense-platform"
+      }
+    },
+    {
+      "src": "/projects/samvidha---constitutional-intelligence-agent/?",
+      "status": 308,
+      "headers": {
+        "Location": "/projects/samvidha-constitutional-intelligence-agent"
+      }
+    },
+    {
+      "src": "/projects/arfl---asynchronous-robust-federated-learning/?",
+      "status": 308,
+      "headers": {
+        "Location": "/projects/arfl-asynchronous-robust-federated-learning"
+      }
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/$1"
+    },
+    {
+      "src": "/callback",
+      "dest": "/api/callback"
+    },
+    {
+      "src": "/404/?",
+      "dest": "/index.html",
+      "status": 404
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
   ]
 }

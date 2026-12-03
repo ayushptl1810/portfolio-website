@@ -1,5 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
+import { EASE_OUT } from "../../utils/motion";
 
 const SoftSkillsPanel = ({ isActive }) => {
   const skills = [
@@ -22,7 +23,7 @@ const SoftSkillsPanel = ({ isActive }) => {
 
   return (
     <motion.div
-      className={`relative bg-zinc-950/70 backdrop-blur-md border border-white/10 rounded-xl p-6 md:p-8 shadow-lg transition-all duration-300 h-full ${
+      className={`relative bg-zinc-950/70 backdrop-blur-md border border-white/10 rounded-xl p-6 md:p-8 shadow-lg transition-all duration-300 h-full flex flex-col justify-center ${
         isActive ? "border-blue-400/50 shadow-blue-500/20" : ""
       }`}
       whileHover={{
@@ -77,24 +78,6 @@ const SoftSkillsPanel = ({ isActive }) => {
           ))}
         </div>
 
-        {/* Synaptic Strength Indicator */}
-        <motion.div
-          className="mt-4 flex items-center justify-between"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.8 }}
-        >
-          <div className="text-xs text-gray-400 font-ui">
-            Performance Level:
-          </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" />
-            <span className="text-blue-400 text-xs font-medium font-ui">
-              Optimal
-            </span>
-          </div>
-        </motion.div>
       </div>
 
       {/* Neural Connection Lines */}
@@ -115,7 +98,7 @@ const SoftSkillsPanel = ({ isActive }) => {
                 transition={{
                   duration: 1.5,
                   delay: i * 0.2,
-                  ease: "easeOut",
+                  ease: EASE_OUT,
                 }}
               />
             ))}

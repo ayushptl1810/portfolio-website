@@ -8,9 +8,9 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "../..");
 
-// Must match the slug logic in src/pages/ProjectDetail.jsx exactly, or
-// generated routes won't resolve to the right project.
-export const slugify = (name) => name.toLowerCase().replace(/\s+/g, "-");
+import { slugify } from "../../src/utils/slugify.js";
+
+export { slugify };
 
 function parseImportMap(source) {
   const map = {};

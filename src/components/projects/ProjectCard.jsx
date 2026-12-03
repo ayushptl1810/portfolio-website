@@ -1,7 +1,8 @@
 import React from "react";
 import { FaGithub } from "react-icons/fa";
 import { HiOutlineExternalLink } from "react-icons/hi";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { slugify } from "../../utils/slugify";
 import { motion } from "framer-motion";
 
 /*
@@ -30,9 +31,7 @@ function ProjectCard({ project, theme = "default" }) {
     image,
   } = project || {};
 
-  const location = useLocation();
-  // Determine base path based on location OR theme fallback
-  const basePath = location.pathname.startsWith("/ai") ? "/ai" : "/web";
+  const basePath = "";
 
   const demoHref = demo_url || deployed_url;
   const hasDemo = Boolean(demoHref);
@@ -43,7 +42,7 @@ function ProjectCard({ project, theme = "default" }) {
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
       className="w-full max-w-[34rem] mx-auto bg-zinc-950/70 backdrop-blur-md border border-white/10 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 h-[36rem] md:h-[40rem] flex flex-col"
     >
-      <div className="w-full h-56 md:h-72 bg-zinc-900 relative overflow-hidden group">
+      <div className="w-full aspect-video bg-zinc-900 relative overflow-hidden group">
         {!image && (
           <div
             className={`absolute inset-0 bg-gradient-to-br ${
@@ -184,9 +183,7 @@ function ProjectCard({ project, theme = "default" }) {
               transition={{ duration: 0.2 }}
             >
               <Link
-                to={`${basePath}/projects/${name
-                  .toLowerCase()
-                  .replace(/\s+/g, "-")}`}
+                to={`${basePath}/projects/${slugify(name)}`}
                 className={`flex items-center justify-center gap-2 px-4 py-2 md:px-5 md:py-2.5 bg-gradient-to-r ${
                   isEmerald
                     ? "from-emerald-500 to-cyan-600"

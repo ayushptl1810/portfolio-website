@@ -1,12 +1,10 @@
 import express from "express";
 import cors from "cors";
-import { fileURLToPath, pathToFileURL } from "url";
+import { fileURLToPath } from "url";
 import { dirname, join } from "path";
-import fs from "fs/promises";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import contactHandler from "./src/server/contactHandler.js";
-import llmHandler from "./src/server/llmHandler.js";
 import spotifyHandler from "./src/server/spotifyHandler.js";
 import dotenv from "dotenv";
 import { Resend } from "resend";
@@ -20,6 +18,13 @@ const __dirname = dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3001;
 const DEPLOYED_URL = process.env.DEPLOYED_URL || "https://ayush.info";
+
+// Behind a reverse proxy / CDN in production (Render, Vercel, Cloudflare, …)
+// req.ip is the proxy's address unless we trust the X-Forwarded-For hop —
+// without this, every rate limiter below buckets ALL users together.
+// TRUST_PROXY: number of proxy hops (default 1), or "false" to disable locally.
+const trustProxy = process.env.TRUST_PROXY ?? "1";
+app.set("trust proxy", trustProxy === "false" ? false : Number(trustProxy));
 
 // Security Headers
 app.use(
@@ -51,120 +56,27 @@ app.use(
 );
 
 // Middleware
-app.use(cors());
-app.use(express.json());
+// Lock CORS to our own origins — without this any site can call /api/* from
+// a visitor's browser and burn our email quota.
+const allowedOrigins = [
+  DEPLOYED_URL,
+  "http://localhost:5173",
+  "http://localhost:3001",
+  ...(process.env.EXTRA_CORS_ORIGINS
+    ? process.env.EXTRA_CORS_ORIGINS.split(",").map((s) => s.trim())
+    : []),
+];
+app.use(
+  cors({
+    origin(origin, cb) {
+      // allow same-origin / curl / server-to-server (no Origin header)
+      if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+      return cb(new Error("Not allowed by CORS"));
+    },
+  }),
+);
+app.use(express.json({ limit: "16kb" }));
 app.use(express.static(join(__dirname, "dist")));
-
-// --- Helpers for LLM system prompt composition ---
-const readTextFile = async (p) => {
-  try {
-    return await fs.readFile(p, "utf8");
-  } catch {
-    return "";
-  }
-};
-
-const normalize = (s = "") => s.toLowerCase().replace(/\s+/g, " ").trim();
-
-const detectProjectByName = async (query) => {
-  try {
-    const projectListPath = join(__dirname, "src", "utils", "ProjectList.js");
-    const { default: ProjectList } = await import(
-      pathToFileURL(projectListPath).href
-    );
-    const q = normalize(query);
-    let match = null;
-    for (const proj of ProjectList || []) {
-      const name = normalize(proj?.name || "");
-      const repo = normalize(proj?.repo || "");
-      if (!name && !repo) continue;
-      if (q.includes(name) || (repo && q.includes(repo))) {
-        match = proj;
-        break;
-      }
-    }
-    return match;
-  } catch (e) {
-    return null;
-  }
-};
-
-const fetchProjectReadme = async (owner, repo) => {
-  console.log("README: start", { owner, repo });
-  // 1) Try the existing client util first
-  try {
-    if (typeof globalThis.atob !== "function") {
-      globalThis.atob = (b64) => Buffer.from(b64, "base64").toString("binary");
-    }
-    const utilUrl = pathToFileURL(
-      join(__dirname, "src", "hooks", "useReadme.js")
-    ).href;
-    const readmeUtil = await import(utilUrl);
-    const { content } = await readmeUtil.fetchReadme(owner, repo);
-    console.log("README: util result", {
-      ok: !!content,
-      len: content ? content.length : 0,
-    });
-    if (content && content.length > 0) return content;
-  } catch (e) {
-    console.log("README: util error", e?.message);
-  }
-
-  // 2) Raw GitHub fallbacks (main/master)
-  const rawCandidates = [
-    `https://raw.githubusercontent.com/${owner}/${repo}/main/README.md`,
-    `https://raw.githubusercontent.com/${owner}/${repo}/master/README.md`,
-  ];
-  for (const url of rawCandidates) {
-    try {
-      const r = await fetch(url);
-      console.log("README: raw try", { url, ok: r.ok, status: r.status });
-      if (r.ok) {
-        const txt = await r.text();
-        console.log("README: raw len", { url, len: txt.length });
-        if (txt && txt.length > 0) return txt;
-      }
-    } catch (e) {
-      console.log("README: raw error", { url, err: e?.message });
-    }
-  }
-
-  // 3) GitHub API fallback with optional token (supports base64)
-  try {
-    const headers = {
-      Accept: "application/vnd.github.v3.raw",
-      "User-Agent": "Portfolio-Website-Server",
-    };
-    const token = process.env.GITHUB_TOKEN || process.env.VITE_GITHUB_TOKEN;
-    if (token) headers["Authorization"] = `token ${token}`;
-    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/readme`;
-    const r = await fetch(apiUrl, { headers });
-    console.log("README: api try", { apiUrl, ok: r.ok, status: r.status });
-    if (r.ok) {
-      const txt = await r.text();
-      if (txt && txt.length > 0 && !txt.startsWith('{"content":')) {
-        console.log("README: api raw len", { len: txt.length });
-        return txt;
-      }
-      try {
-        const json = JSON.parse(txt);
-        if (json && json.content) {
-          const buff = Buffer.from(json.content, "base64");
-          const dec = buff.toString("utf8");
-          console.log("README: api base64 len", { len: dec.length });
-          return dec;
-        }
-      } catch (e) {
-        console.log("README: api json parse error", e?.message);
-      }
-    }
-  } catch (e) {
-    console.log("README: api error", e?.message);
-  }
-
-  console.log("README: not found", { owner, repo });
-  return "";
-};
 
 // --- Rate Limiters ---
 const apiLimiter = rateLimit({
@@ -174,12 +86,6 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-const llmLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000,
-  max: 10,
-  message: { error: "Chat limit reached. Please wait a minute." },
-});
-
 const contactLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 5,
@@ -187,15 +93,13 @@ const contactLimiter = rateLimit({
 });
 
 // API Routes
-app.post("/api/llm", llmLimiter, (req, res) => llmHandler(req, res));
-
 app.post("/api/contact", contactLimiter, (req, res) => contactHandler(req, res));
 
 app.post("/api/spotify", apiLimiter, (req, res) => spotifyHandler(req, res));
 
 // Spotify OAuth callback route
 app.get("/callback", async (req, res) => {
-  const { code, error } = req.query;
+  const { code, state, error } = req.query;
 
   if (error) {
     return res.redirect(
@@ -208,11 +112,11 @@ app.get("/callback", async (req, res) => {
   }
 
   try {
-    // Exchange code for tokens
+    // Exchange code for tokens (state is verified server-side in the handler)
     const tokenResponse = await fetch(`${DEPLOYED_URL}/api/spotify`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "callback", code }),
+      body: JSON.stringify({ action: "callback", code, state }),
     });
 
     if (tokenResponse.ok) {
@@ -232,6 +136,11 @@ app.get("/callback", async (req, res) => {
 app.get("/api/ping", apiLimiter, (req, res) => {
   console.log("PING hit");
   res.json({ ok: true, ts: Date.now() });
+});
+
+// The SPA's not-found page: real 404 status so crawlers don't index it.
+app.get("/404", (req, res) => {
+  res.status(404).sendFile(join(__dirname, "dist", "index.html"));
 });
 
 // Serve React app for all other routes

@@ -2,6 +2,7 @@ import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import { ANIMATION_TIMING } from "./transitionTypes";
+import { EASE_OUT } from "../utils/motion";
 
 function IncomingTransition() {
   const location = useLocation();
@@ -56,14 +57,11 @@ function IncomingTransition() {
             exit={{ opacity: 0 }}
             transition={{
               duration: ANIMATION_TIMING.LABEL_FADE_DURATION,
-              delay: 0.15, // Delay text appearance by 0.5 seconds
-              ease: "easeOut",
+              delay: 0.15,
+              ease: EASE_OUT,
             }}
           >
-            <span
-              className="text-white text-9xl font-bold font-display"
-              style={{ fontSize: "4rem" }}
-            >
+            <span className="text-white text-[4rem] font-bold font-display">
               {label}
             </span>
           </motion.div>
