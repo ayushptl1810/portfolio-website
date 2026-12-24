@@ -177,7 +177,7 @@ const ProjectList = [
     id: "gyancortex",
     name: "GyanCortex - GraphRAG Research Engine",
     tags: ["React", "FastAPI", "Qdrant", "Neo4j", "Groq"],
-    github_url: null,
+    github_url: "https://github.com/ayushptl1810/TigerGraph-Hack",
     owner: "ayushptl1810",
     repo: "TigerGraph-Hack",
     description:
@@ -246,9 +246,9 @@ const ProjectList = [
     id: "astraea",
     name: "Astraea - Oil Spill Attribution",
     tags: ["Next.js", "FastAPI", "MapLibre", "OpenDrift", "Sentinel-1"],
-    github_url: null,
+    github_url: "https://github.com/ayushptl1810/Astraea",
     owner: "ayushptl1810",
-    repo: "Astraea-SIH26",
+    repo: "Astraea",
     description:
       "A Smart India Hackathon 2026 system that detects oil slicks in satellite radar, estimates which ship most likely caused each one, forecasts the drift and packages the evidence.",
     points: [
