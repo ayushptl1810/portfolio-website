@@ -48,7 +48,6 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
         },
         y: 40,
         opacity: 0,
-        scale: 0.95,
         ease: GSAP_EASE_OUT,
       });
     },

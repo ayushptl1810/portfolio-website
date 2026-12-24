@@ -1,8 +1,7 @@
 import React, { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import DarkVeil from "../components/shared/DarkVeil";
 import FluidMenu from "../components/shared/FluidMenu";
-import ParticleSystem from "../components/shared/ParticleSystem.jsx";
+import ParticleFace from "../components/hero/ParticleFace";
 import Footer from "../components/shared/Footer";
 import { useScrollToTop } from "../hooks/useScrollToTop";
 
@@ -31,9 +30,9 @@ function WebLayout() {
         Skip to main content
       </a>
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-blue-900/20 to-purple-900/20" />
-        <DarkVeil />
-        <ParticleSystem />
+        {/* still colour wash; all background motion is the particle field */}
+        <div className="absolute inset-0 bg-black bg-[radial-gradient(ellipse_at_20%_10%,rgba(88,28,135,0.28),transparent_55%),radial-gradient(ellipse_at_85%_90%,rgba(30,58,138,0.24),transparent_55%)]" />
+        <ParticleFace />
       </div>
 
       <main

@@ -147,7 +147,7 @@ const profilesSection = () =>
 
 function renderFallbackContent({ h1, description, sections = [] }) {
   const nav = `<nav>${NAV_LINKS.map(anchor).join(" · ")}</nav>`;
-  return `<div id="root"><main>${nav}<h1>${escapeHtml(
+  return `<div id="root"><main data-prerender>${nav}<h1>${escapeHtml(
     h1
   )}</h1><p>${escapeHtml(description)}</p>${sections.join("")}</main></div>`;
 }
