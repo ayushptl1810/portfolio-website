@@ -1,9 +1,10 @@
+import { useReveal } from "../../hooks/useReveal";
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "../../utils/gsapConfig";
 import { FiArrowUpRight } from "react-icons/fi";
 import { EXPERIENCE, ACHIEVEMENTS } from "./experienceTimelineData";
-import { GSAP_EASE_OUT, GSAP_EASE_INOUT } from "../../utils/motion";
+import { GSAP_EASE_INOUT } from "../../utils/motion";
 
 // One main line runs down the centre of the page (down the left edge on
 // mobile). Achievements are points on it, text on the left. Internships fork
@@ -120,9 +121,6 @@ function Rail({ row }) {
   );
 }
 
-// Same as the rest of the home page: play scrolling down, reverse scrolling back up.
-const REVERSIBLE = "play none none reverse";
-
 const eyebrow = "font-ui text-[0.72rem] tracking-[0.18em] uppercase leading-4";
 const desc = "font-body text-base leading-relaxed text-[#b9b6c6] mt-3";
 // Mobile: one column right of the rail. Desktop: two halves split by the main line;
@@ -133,23 +131,14 @@ const right = "md:col-start-2 md:pl-[var(--lanes)]";
 export default function ExperienceTimeline() {
   const rootRef = useRef(null);
 
-  // Each row's slice of the rail is unclipped top-to-bottom as it scrolls
-  // through (scrubbed: grows on the way down, retracts on the way up); its
-  // text slides in from its own side at the same start point and reverses
-  // when scrolled back above it, so text and line come and go together.
+  // Each row's slice of the rail is unclipped as it scrolls through (scrubbed:
+  // grows on the way down, retracts on the way up). Text uses the shared reveal.
   // Everything stays fully visible without JS or with reduced motion.
+  useReveal(rootRef);
+
   useGSAP(
     () => {
       gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".xp-head > *", {
-          y: 24,
-          autoAlpha: 0,
-          stagger: 0.08,
-          duration: 0.8,
-          ease: GSAP_EASE_OUT,
-          scrollTrigger: { trigger: ".xp-head", start: "top 85%", toggleActions: REVERSIBLE },
-        });
-
         gsap.utils.toArray(".xp-row").forEach((li) => {
           gsap.fromTo(
             li.querySelector(".xp-rail"),
@@ -161,21 +150,13 @@ export default function ExperienceTimeline() {
               scrollTrigger: { trigger: li, start: "top 75%", end: "bottom 75%", scrub: 0.4 },
             }
           );
-          const text = li.querySelector(".xp-text");
-          // Scrubbed like the rail so it reverses in lockstep when scrolling up.
-          gsap.from(text, {
-            x: text.classList.contains("xp-from-left") ? -28 : 28,
-            autoAlpha: 0,
-            ease: GSAP_EASE_OUT,
-            scrollTrigger: { trigger: li, start: "top 75%", end: "top 50%", scrub: 0.4 },
-          });
         });
 
         gsap.from(".xp-horizon", {
           scaleX: 0,
           duration: 1.2,
           ease: GSAP_EASE_INOUT,
-          scrollTrigger: { trigger: ".xp-horizon", start: "top 85%", toggleActions: REVERSIBLE },
+          scrollTrigger: { trigger: ".xp-horizon", start: "top 85%", once: true },
         });
       });
     },
@@ -193,17 +174,19 @@ export default function ExperienceTimeline() {
   return (
     <section
       ref={rootRef}
+      data-shape
       aria-labelledby="experience-heading"
       // Small vertical padding: the neighbouring sections already bring 112px each.
       className="relative py-4 md:py-6 text-[#f3f1ec]"
     >
       <div className="mx-auto max-w-[74rem] px-[clamp(1.5rem,5vw,3rem)]">
         <div className="xp-head md:text-center mb-12 md:mb-20">
-          <p className="font-ui text-[0.72rem] tracking-[0.22em] uppercase text-[#8a8697] mb-3.5">
+          <p data-reveal="item" className="font-ui text-[0.72rem] tracking-[0.22em] uppercase text-[#8a8697] mb-3.5">
             Where I've spent my time
           </p>
           <h2
             id="experience-heading"
+            data-reveal="head"
             className="font-display font-semibold text-[clamp(2rem,4vw,3rem)]"
           >
             Experience &amp; <em className="font-normal text-[#b9b6c6]">Achievements</em>
@@ -214,12 +197,16 @@ export default function ExperienceTimeline() {
           {rows.map((row) => (
             <li
               key={`${row.kind}-${row.x?.org ?? row.a.event}`}
-              className={`${rowCls} ${row.kind === "end" ? "pb-10" : "pb-14"}`}
+              // tall rows on desktop give each figure its own stretch of scroll
+              className={`${rowCls} ${row.kind === "end" ? "pb-10" : "pb-14 md:pb-48"}`}
               style={vars}
+              // the particle layer draws this figure in the row's empty half
+              data-figure={row.kind === "end" ? undefined : (row.x ?? row.a).figure}
+              data-figure-side={row.kind === "start" ? "left" : "right"}
             >
               <Rail row={row} />
               {row.kind === "win" && (
-                <div className={`xp-text xp-from-left ${left}`}>
+                <div data-reveal="item" className={`xp-text xp-from-left ${left}`}>
                   <p className={`${eyebrow} text-[#f0e2bf]/80`}>
                     <span className="text-[#8a8697]">{fmt(row.date)} · </span>
                     {row.a.result}
@@ -249,7 +236,7 @@ export default function ExperienceTimeline() {
                 </div>
               )}
               {row.kind === "start" && (
-                <div className={`xp-text ${right}`}>
+                <div data-reveal="item" className={`xp-text ${right}`}>
                   <p className={`${eyebrow} text-[#e8b563]`}>{fmt(row.date)}</p>
                   <h3 className="font-display font-bold text-2xl md:text-[1.75rem] mt-2 leading-tight">
                     {row.x.org}
@@ -261,7 +248,7 @@ export default function ExperienceTimeline() {
                 </div>
               )}
               {row.kind === "end" && (
-                <p className={`xp-text ${right} ${eyebrow} text-[#e8b563]`}>
+                <p data-reveal="item" className={`xp-text ${right} ${eyebrow} text-[#e8b563]`}>
                   {fmt(row.date)}
                   <span className="text-[#8a8697]"> · {row.x.org} wrapped</span>
                 </p>
@@ -279,7 +266,7 @@ export default function ExperienceTimeline() {
               style={{ top: EVENT_Y }}
             />
             <Rail />
-            <p className="xp-text md:text-center font-ui text-[0.72rem] tracking-[0.22em] uppercase text-[#f0e2bf]/80">
+            <p data-reveal="item" className="xp-text md:text-center font-ui text-[0.72rem] tracking-[0.22em] uppercase text-[#f0e2bf]/80">
               Today
             </p>
           </li>

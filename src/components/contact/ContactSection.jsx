@@ -1,15 +1,13 @@
 import React, { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useGSAP } from "@gsap/react";
-import { gsap, ScrollTrigger } from "../../utils/gsapConfig";
-import { GSAP_EASE_OUT, EASE_OUT, EASE_INOUT } from "../../utils/motion";
+import { useReveal } from "../../hooks/useReveal";
+import { EASE_OUT, EASE_INOUT } from "../../utils/motion";
 import { FaEnvelope, FaLinkedin, FaGithub, FaDownload } from "react-icons/fa";
 import resumePdf from "../../assets/Resume.pdf";
 
 function ContactSection({ theme = "default" }) {
   const isEmerald = theme === "emerald";
   const containerRef = useRef(null);
-  const contentRef = useRef(null);
 
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState("");
@@ -49,23 +47,7 @@ function ContactSection({ theme = "default" }) {
     }
   };
 
-  useGSAP(
-    () => {
-      gsap.from(contentRef.current.children, {
-        scrollTrigger: {
-          trigger: contentRef.current,
-          start: "top 90%",
-          end: "top 60%",
-          scrub: 0.4,
-        },
-        y: 40,
-        opacity: 0,
-        stagger: 0.08,
-        ease: GSAP_EASE_OUT,
-      });
-    },
-    { scope: containerRef }
-  );
+  useReveal(containerRef);
 
   const accentText = isEmerald ? "text-emerald-400" : "text-purple-400";
   const accentBorder = isEmerald
@@ -76,21 +58,22 @@ function ContactSection({ theme = "default" }) {
     <section
       id="contact"
       ref={containerRef}
+      data-shape
       className="pt-20 md:pt-28 pb-6 md:pb-8 relative overflow-hidden"
     >
       <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6">
-        <div ref={contentRef} className="text-center">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 md:mb-6 font-display">
+        <div className="text-center">
+          <h2 data-reveal="head" className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 md:mb-6 font-display">
             Get In Touch
           </h2>
 
-          <p className="text-base sm:text-lg md:text-xl text-gray-300 mb-12 md:mb-16 max-w-2xl mx-auto font-body">
+          <p data-reveal="item" className="text-base sm:text-lg md:text-xl text-gray-300 mb-12 md:mb-16 max-w-2xl mx-auto font-body">
             Open to full-time roles and select freelance work — the fastest
             way to reach me is directly below.
           </p>
 
           {/* Tier 1 — primary, fast path */}
-          <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6 mb-4">
+          <div data-reveal="item" className="flex flex-wrap items-center justify-center gap-4 md:gap-6 mb-4">
             <motion.a
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.98 }}

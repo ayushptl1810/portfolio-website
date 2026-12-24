@@ -1,91 +1,18 @@
 import { useEffect, useRef } from "react";
 import { Renderer, Geometry, Program, Mesh } from "ogl";
 import { sampleFace } from "./sampleFace";
+import { stageAt } from "./stage";
+import { vertex, fragment, fieldVertex, fieldFragment } from "./shaders";
+import { FIGURES } from "./figures";
 
 const faceSrc = "/face.webp";
-const FADE_MS = 700;
-
-const vertex = /* glsl */ `
-  attribute vec2 aPos;
-  attribute float aV;
-  attribute vec2 aSeed;
-  uniform vec2 uRes, uMouse;
-  uniform vec4 uRect;
-  uniform float uDpr, uForm, uScatter, uTime;
-  varying float vAlpha, vV;
-
-  void main() {
-    // per-particle stagger so the face appears and breaks unevenly
-    float f = smoothstep(aSeed.y * 0.35, aSeed.y * 0.35 + 0.65, uForm);
-    float s = smoothstep(aSeed.x * 0.4, aSeed.x * 0.4 + 0.6, uScatter);
-
-    vec2 drift = vec2(sin(uTime * 0.7 + aSeed.x * 40.0), cos(uTime * 0.6 + aSeed.y * 40.0));
-    vec2 face = uRect.xy + aPos * uRect.zw + drift * 0.6;
-    vec2 ambient = fract(aSeed * 7.31) * uRes + drift * 14.0;
-    vec2 pos = mix(face, ambient, s);
-
-    vec2 away = pos - uMouse;
-    float dist = length(away);
-    if (dist < 80.0) pos += away / max(dist, 1.0) * (80.0 - dist) * 0.6 * (1.0 - s);
-
-    float keepAmbient = step(fract(aSeed.x * 13.7), 0.035) * 0.45;
-    vAlpha = mix(f, keepAmbient, s);
-    vV = aV;
-
-    gl_Position = vec4(pos.x / uRes.x * 2.0 - 1.0, 1.0 - pos.y / uRes.y * 2.0, 0.0, 1.0);
-    gl_PointSize = (1.5 + aV * 0.7) * uDpr;
-  }
-`;
-
-const fragment = /* glsl */ `
-  precision mediump float;
-  varying float vAlpha, vV;
-
-  void main() {
-    if (vAlpha < 0.02) discard;
-    gl_FragColor = vec4(mix(vec3(0.34, 0.22, 0.86), vec3(0.92, 0.92, 1.0), vV), vAlpha);
-  }
-`;
-
-// The drifting background: z (0 far, 1 near) sets size, speed and parallax.
-const fieldVertex = /* glsl */ `
-  attribute vec3 aSeed;
-  uniform vec2 uRes, uMouse;
-  uniform float uDpr, uTime, uScroll;
-  varying float vAlpha, vV;
-
-  void main() {
-    float z = aSeed.z * aSeed.z;
-    vec2 pos = aSeed.xy * uRes;
-    pos.x += uTime * (3.0 + 12.0 * z) + sin(uTime * 0.3 + aSeed.y * 30.0) * 20.0;
-    pos.y += cos(uTime * 0.25 + aSeed.x * 30.0) * 20.0 - uScroll * (0.05 + 0.3 * z);
-    pos = mod(pos, uRes);
-
-    vec2 away = pos - uMouse;
-    float dist = length(away);
-    if (dist < 120.0) pos += away / max(dist, 1.0) * (120.0 - dist) * (0.2 + 0.5 * z);
-
-    vAlpha = 0.6 - z * 0.3;
-    vV = fract(aSeed.x * 11.3) * 0.7;
-    gl_Position = vec4(pos.x / uRes.x * 2.0 - 1.0, 1.0 - pos.y / uRes.y * 2.0, 0.0, 1.0);
-    gl_PointSize = (1.2 + z * 6.0) * uDpr;
-  }
-`;
-
-const fieldFragment = /* glsl */ `
-  precision mediump float;
-  varying float vAlpha, vV;
-
-  void main() {
-    float a = vAlpha * smoothstep(0.5, 0.15, length(gl_PointCoord - 0.5));
-    if (a < 0.01) discard;
-    gl_FragColor = vec4(mix(vec3(0.45, 0.28, 0.9), vec3(0.6, 0.75, 1.0), vV), a);
-  }
-`;
+const FADE_MS = 2300; // the portrait finishes as the hero's last line is typed
+const SLOTS = 4; // timeline figures that can stand at once
 
 /**
- * Fixed background particle layer. Over #face-slot (home) the particles form
- * the portrait; scrolling away, or any other route, scatters them.
+ * Fixed background particle layer. On home the particles form the portrait in
+ * #face-slot, then regroup into one shape per [data-shape] section. Other
+ * routes leave a sparse drifting remainder.
  */
 const ParticleFace = () => {
   const host = useRef(null);
@@ -100,7 +27,7 @@ const ParticleFace = () => {
 
     let renderer;
     try {
-      renderer = new Renderer({ alpha: true, dpr });
+      renderer = new Renderer({ alpha: true, premultipliedAlpha: true, dpr });
       if (!renderer.gl) return fail();
     } catch {
       return fail();
@@ -114,7 +41,11 @@ const ParticleFace = () => {
       uRect: { value: [0, 0, 1, 1] },
       uDpr: { value: dpr },
       uForm: { value: reduced ? 1 : 0 },
-      uScatter: { value: 1 },
+      uStage: { value: 0 },
+      uAway: { value: 1 },
+      uFooter: { value: 1e5 },
+      uFig: { value: Array.from({ length: SLOTS }, () => [0, 0, 1, 0]) },
+      uKind: { value: Array(SLOTS).fill(0) },
       uTime: { value: 0 },
     };
 
@@ -135,6 +66,9 @@ const ParticleFace = () => {
     const uScroll = { value: 0 };
     const background = field();
 
+    // the cursor only acts while it is over the hero
+    const OFF = [-999, -999];
+    let mouse = OFF;
     let mesh;
     let image;
     let aspect = 1;
@@ -145,19 +79,69 @@ const ParticleFace = () => {
     let slotSeen = null;
     let fadeStart = 0;
 
+    let last = 0;
+    const drawn = Array(SLOTS).fill(null); // timeline row held by each figure slot
+
     const render = (now) => {
       frame = 0;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
       const w = window.innerWidth;
       const h = window.innerHeight;
       const slot = document.getElementById("face-slot");
-      let target = 1;
+      const away = slot && image ? 0 : 1;
+      let stage = 0;
+      let heroBottom = -Infinity;
       if (slot && image) {
         // fit the portrait into the slot, sitting on its bottom edge
         const r = slot.getBoundingClientRect();
         const width = Math.min(r.width, r.height * 0.92 * aspect);
         const height = width / aspect;
         uniforms.uRect.value = [r.left + (r.width - width) / 2, r.bottom - height, width, height];
-        target = reduced ? 0 : Math.min(1, Math.max(0, window.scrollY / (h * 0.8)));
+
+        const sections = document.querySelectorAll("#app-content [data-shape]");
+        heroBottom = sections[0]?.getBoundingClientRect().top ?? h;
+        stage = stageAt(Array.from(sections, (el) => el.getBoundingClientRect().top), h);
+        if (reduced) stage = Math.round(stage);
+
+        uniforms.uFooter.value = document.querySelector("footer")?.getBoundingClientRect().top ?? 1e5;
+
+        // every timeline entry on screen keeps its figure until it is about to
+        // leave; rows share the slots in turn
+        const rows = w >= 768 ? Array.from(document.querySelectorAll("[data-figure]")) : [];
+        const contactTop = sections[sections.length - 1]?.getBoundingClientRect().top ?? Infinity;
+        uniforms.uFig.value.forEach((fig, i) => {
+          let next = null;
+          let nearest = Infinity;
+          for (let j = i; j < rows.length; j += SLOTS) {
+            const r = rows[j].getBoundingClientRect();
+            const distance = Math.abs(r.top + r.height / 2 - h / 2);
+            if (distance < nearest) [next, nearest] = [rows[j], distance];
+          }
+          // a slot's old drawing dissolves before it takes a new row
+          if (!drawn[i]?.isConnected || fig[3] < 0.06 || first || reduced) drawn[i] = next;
+          const row = drawn[i];
+          let target = 0;
+          if (row) {
+            const r = row.getBoundingClientRect();
+            const centre = r.top + r.height / 2;
+            const x = row.dataset.figureSide === "left" ? 0.25 : 0.75;
+            const size = Math.min(190, r.width * 0.17);
+            const inFrame = centre > size * 0.6 && centre < h - size * 0.6;
+            if (row === next && inFrame && contactTop > h * 0.5) target = 1;
+            uniforms.uKind.value[i] = FIGURES.indexOf(row.dataset.figure);
+            [fig[0], fig[1], fig[2]] = [r.left + r.width * x, centre, size];
+          }
+          // timed in seconds, so the fly-in looks the same at any refresh rate
+          fig[3] =
+            first || reduced
+              ? target
+              : Math.max(Math.min(target, fig[3] + dt / 1.4), Math.min(fig[3], Math.max(target, fig[3] - dt / 0.35)));
+        });
+
+        // the contact arc waits while a figure is still on show
+        const showing = Math.max(...uniforms.uFig.value.map((fig) => fig[3]));
+        if (stage > 3) stage = 3 + (stage - 3) * (1 - showing);
 
         if (slot !== slotSeen) {
           slotSeen = slot;
@@ -168,10 +152,15 @@ const ParticleFace = () => {
       } else if (!slot) {
         slotSeen = null;
       }
-      const current = uniforms.uScatter.value;
       // snap on first frame and for reduced motion, ease otherwise
-      uniforms.uScatter.value = first || reduced ? target : current + (target - current) * 0.09;
+      const ease = (u, to, rate) => {
+        u.value = first || reduced ? to : u.value + (to - u.value) * rate;
+      };
+      ease(uniforms.uStage, stage, 0.07);
+      ease(uniforms.uAway, away, 0.09);
       first = false;
+
+      uniforms.uMouse.value = mouse[1] < heroBottom ? mouse : OFF;
 
       if (renderer.width !== w || renderer.height !== h) renderer.setSize(w, h);
       uniforms.uRes.value = [w, h];
@@ -188,10 +177,10 @@ const ParticleFace = () => {
       if (!frame) frame = requestAnimationFrame(render);
     };
     const move = (e) => {
-      if (e.pointerType === "mouse") uniforms.uMouse.value = [e.clientX, e.clientY];
+      if (e.pointerType === "mouse") mouse = [e.clientX, e.clientY];
     };
     const leave = () => {
-      uniforms.uMouse.value = [-999, -999];
+      mouse = OFF;
     };
 
     const source = new Image();
@@ -227,6 +216,7 @@ const ParticleFace = () => {
         transparent: true,
         depthTest: false,
       });
+      program.setBlendFunc(gl.ONE, gl.ONE); // additive, so dense areas bloom
       mesh = new Mesh(gl, { geometry, program, mode: gl.POINTS });
       redraw();
     };

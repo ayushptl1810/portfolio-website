@@ -1,9 +1,8 @@
 import React, { useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { useGSAP } from "@gsap/react";
-import { gsap, ScrollTrigger } from "../../utils/gsapConfig";
-import { GSAP_EASE_OUT, EASE_OUT } from "../../utils/motion";
+import { useReveal } from "../../hooks/useReveal";
+import { EASE_OUT } from "../../utils/motion";
 import ProjectCard from "./ProjectCard";
 import IncomingTransition from "../../transitions/IncomingTransition";
 
@@ -20,8 +19,6 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
   const navigate = useNavigate();
   const onProjectsPage = location.pathname.includes("/projects");
   const containerRef = useRef(null);
-  const gridRef = useRef(null);
-  const headerRef = useRef(null);
 
   const dataset =
     !Array.isArray(ids) || ids.length === 0 ?
@@ -36,57 +33,9 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
     }
   }, [location.state]);
 
-  // Header reveal only ever needs to run once, on mount.
-  useGSAP(
-    () => {
-      gsap.from(headerRef.current, {
-        scrollTrigger: {
-          trigger: headerRef.current,
-          start: "top 95%",
-          end: "top 70%",
-          scrub: 0.4,
-        },
-        y: 40,
-        opacity: 0,
-        ease: GSAP_EASE_OUT,
-      });
-    },
-    { scope: containerRef },
-  );
-
-  // Scroll-into-view reveal for the cards present at mount only — it does
-  // not re-run on filter changes. Filter-driven enter/exit/reflow is owned
-  // entirely by Framer Motion's layout animation below (spring-based), so
-  // GSAP never touches a card after mount and the two systems can't fight
-  // over the same transform/opacity.
-  useGSAP(
-    () => {
-      // One scrubbed trigger per card so lower rows animate when they enter.
-      // Targets the inner .project-card-reveal so GSAP never writes the
-      // transform Framer's `layout` owns on the outer wrapper.
-      gridRef.current.querySelectorAll(".project-card-reveal").forEach((card) => {
-        gsap.from(card, {
-          scrollTrigger: {
-            trigger: card,
-            start: "top 95%",
-            end: "top 70%",
-            scrub: 0.4,
-          },
-          y: 40,
-          opacity: 0,
-          ease: GSAP_EASE_OUT,
-        });
-      });
-      // Wrapper, not the motion.button, so Framer's whileHover transform is untouched.
-      gsap.from(".projects-cta", {
-        scrollTrigger: { trigger: ".projects-cta", start: "top 95%", end: "top 75%", scrub: 0.4 },
-        y: 30,
-        opacity: 0,
-        ease: GSAP_EASE_OUT,
-      });
-    },
-    { scope: containerRef },
-  );
+  // Reveals only the cards present at mount; filter-driven enter/exit/reflow
+  // belongs to Framer Motion on the outer wrapper.
+  useReveal(containerRef);
 
   const basePath = "";
 
@@ -122,27 +71,27 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
 
       <div
         ref={containerRef}
+        data-shape
         className={`w-full min-h-screen px-4 sm:px-5 md:px-6 pt-20 md:pt-28 ${onProjectsPage ? "pb-8" : "pb-20 md:pb-28"} perspective-1000 overflow-x-hidden`}
       >
         <div className="max-w-7xl mx-auto">
-          <div ref={headerRef} className="mb-12 md:mb-16 text-center">
+          <div className="mb-12 md:mb-16 text-center">
             {onProjectsPage ?
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-6 md:mb-8 text-center font-display">
+              <h1 data-reveal="head" className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-6 md:mb-8 text-center font-display">
                 My Projects
               </h1>
-            : <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-6 md:mb-8 text-center font-display">
+            : <h2 data-reveal="head" className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-6 md:mb-8 text-center font-display">
                 My Projects
               </h2>
             }
 
-            <p className="text-base sm:text-lg md:text-xl text-gray-300 text-center max-w-3xl mx-auto font-body">
+            <p data-reveal="item" className="text-base sm:text-lg md:text-xl text-gray-300 text-center max-w-3xl mx-auto font-body">
               Here are some of the projects I've built. Each one represents a
               unique challenge and learning experience.
             </p>
           </div>
 
           <div
-            ref={gridRef}
             className={`relative grid gap-5 sm:gap-6 grid-cols-1 md:grid-cols-2 ${onProjectsPage ? "lg:grid-cols-3" : ""} place-items-center`}
           >
             <AnimatePresence mode="popLayout" initial={false}>
@@ -156,7 +105,7 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
                   transition={GRID_SPRING}
                   className="project-card-wrapper w-full"
                 >
-                  <div className="project-card-reveal">
+                  <div className="project-card-reveal" data-reveal="item">
                     <ProjectCard project={project} theme={theme} />
                   </div>
                 </motion.div>
@@ -164,7 +113,7 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
             </AnimatePresence>
           </div>
 
-          <div className="projects-cta text-center mt-8 md:mt-12">
+          <div data-reveal="item" className="projects-cta text-center mt-8 md:mt-12">
             <motion.button
               type="button"
               onClick={
