@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import FluidMenu from "../components/shared/FluidMenu";
 import ParticleFace from "../components/hero/ParticleFace";
@@ -32,15 +32,18 @@ function WebLayout() {
       <div className="fixed inset-0 z-0 pointer-events-none">
         {/* still colour wash; all background motion is the particle field */}
         <div className="absolute inset-0 bg-black bg-[radial-gradient(ellipse_at_20%_10%,rgba(88,28,135,0.28),transparent_55%),radial-gradient(ellipse_at_85%_90%,rgba(30,58,138,0.24),transparent_55%)]" />
-        <ParticleFace />
       </div>
+      <ParticleFace />
 
       <main
         id="app-content"
         tabIndex={-1}
         className="relative z-10 outline-none"
       >
-        <Outlet />
+        {/* here, not above the layout, so the particles stay up while a page loads */}
+        <Suspense fallback={<div className="h-screen" />}>
+          <Outlet />
+        </Suspense>
       </main>
       <div className="relative z-10">
         <Footer theme="purple" basePath="" />

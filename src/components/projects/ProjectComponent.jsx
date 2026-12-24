@@ -72,6 +72,7 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
       <div
         ref={containerRef}
         data-shape
+        data-page-shape={onProjectsPage ? 2 : undefined}
         className={`w-full min-h-screen px-4 sm:px-5 md:px-6 pt-20 md:pt-28 ${onProjectsPage ? "pb-8" : "pb-20 md:pb-28"} perspective-1000 overflow-x-hidden`}
       >
         <div className="max-w-7xl mx-auto">

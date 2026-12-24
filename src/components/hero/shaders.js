@@ -2,15 +2,17 @@ import { figureGLSL } from "./figures";
 
 // The portrait particles. Shape 0 is the face; 1-4 are computed from each
 // particle's seed: wave, orbit ring, margin dust, planet edge.
+// uFrom/uTo/uT pick the two shapes being blended; uWord gathers them into aWord.
 export const vertex = /* glsl */ `
   attribute vec2 aPos;
   attribute float aV;
   attribute vec2 aSeed;
+  attribute vec2 aWord; // px from screen centre
   uniform vec2 uRes, uMouse;
   uniform vec4 uRect;
   uniform vec4 uFig[4]; // per figure: centre x, centre y, half width, visibility
   uniform float uKind[4];
-  uniform float uDpr, uForm, uStage, uAway, uTime, uFooter;
+  uniform float uDpr, uForm, uFrom, uTo, uT, uWord, uAway, uTime, uFooter;
   varying float vAlpha, vSoft;
   varying vec3 vColor;
 
@@ -115,17 +117,15 @@ ${figureGLSL}
   }
 
   void main() {
-    float from = min(floor(uStage), 3.0);
-    float t = uStage - from;
     // each particle leaves at its own moment
     float lag = fract(aSeed.x * 7.0 + aSeed.y * 3.0) * 0.45;
-    float k = smoothstep(lag, lag + 0.55, t);
+    float k = smoothstep(lag, lag + 0.55, uT);
 
     vec2 posA, posB;
     float sizeA, sizeB, alphaA, alphaB;
     vec3 colorA, colorB;
-    shape(from, posA, sizeA, alphaA, colorA);
-    shape(from + 1.0, posB, sizeB, alphaB, colorB);
+    shape(uFrom, posA, sizeA, alphaA, colorA);
+    shape(uTo, posB, sizeB, alphaB, colorB);
 
     vec2 pos = mix(posA, posB, k);
     // swirl through a shared current mid-flight, so it pours rather than slides
@@ -139,7 +139,7 @@ ${figureGLSL}
     float alpha = mix(alphaA, alphaB, k) * (1.0 + flight * 0.35);
     float size = mix(sizeA, sizeB, k);
     vColor = mix(colorA, colorB, k);
-    vSoft = from < 0.5 ? k : 1.0;
+    vSoft = uFrom < 0.5 ? k : 1.0;
 
     // other routes: a sparse drifting remainder
     vec2 drift = vec2(sin(uTime * 0.7 + aSeed.x * 40.0), cos(uTime * 0.6 + aSeed.y * 40.0));
@@ -148,6 +148,17 @@ ${figureGLSL}
     pos = mix(pos, ambient, away);
     alpha = mix(alpha, step(fract(aSeed.x * 13.7), 0.035) * 0.45, away);
     size = mix(size, 1.8, away);
+
+    // page change: the swarm spells where it is going
+    float spell = smoothstep(lag, lag + 0.55, uWord);
+    if (spell > 0.0) {
+      vec2 loose = vec2(sin(aSeed.y * 30.0 + uTime), cos(aSeed.x * 30.0 - uTime));
+      pos = mix(pos, uRes * 0.5 + aWord, spell) + loose * sin(spell * 3.14159265) * uRes.y * 0.09;
+      alpha = mix(alpha, 0.55 * step(fract(aSeed.y * 19.0), 0.7), spell);
+      size = mix(size, 1.7, spell);
+      vColor = mix(vColor, mix(vec3(0.6, 0.45, 1.0), vec3(0.95, 0.95, 1.0), fract(aSeed.x * 5.3)), spell);
+      vSoft = mix(vSoft, 0.3, spell);
+    }
 
     vec2 push = pos - uMouse;
     // a soft lens, not a hole: nothing at the centre or edge moves, and each

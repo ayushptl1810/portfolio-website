@@ -33,6 +33,7 @@ const About = () => {
       <IncomingTransition />
       <section
         ref={containerRef}
+        data-page-shape="3"
         className="w-full min-h-screen pt-20 md:pt-28 pb-8 relative overflow-hidden"
       >
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6">
@@ -187,7 +188,7 @@ const About = () => {
                     </p>
                     <p>
                       Most of my research is about forgetting. FAF-R, my method
-                      now under review at Machine Learning (Springer), protects
+                      now under review at Neural Networks (Elsevier), protects
                       what a model already knows by training only the parts a new
                       task needs. I've also built a pipeline where an LLM proposes
                       reward rules for federated learning and formal solvers check

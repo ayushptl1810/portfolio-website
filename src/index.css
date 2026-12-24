@@ -132,3 +132,8 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .nf-anim { animation: none !important; }
 }
+
+/* the particles spell the page name instead */
+.swarm .transition-label {
+  visibility: hidden;
+}
