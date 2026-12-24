@@ -4,10 +4,8 @@ import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
-import contactHandler from "./src/server/contactHandler.js";
 import spotifyHandler from "./src/server/spotifyHandler.js";
 import dotenv from "dotenv";
-import { Resend } from "resend";
 
 // Load environment variables
 dotenv.config();
@@ -57,7 +55,7 @@ app.use(
 
 // Middleware
 // Lock CORS to our own origins — without this any site can call /api/* from
-// a visitor's browser and burn our email quota.
+// a visitor's browser.
 const allowedOrigins = [
   DEPLOYED_URL,
   "http://localhost:5173",
@@ -86,15 +84,7 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-const contactLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  max: 5,
-  message: { error: "Message limit reached. Please try again in an hour." },
-});
-
 // API Routes
-app.post("/api/contact", contactLimiter, (req, res) => contactHandler(req, res));
-
 app.post("/api/spotify", apiLimiter, (req, res) => spotifyHandler(req, res));
 
 // Spotify OAuth callback route
