@@ -1,7 +1,7 @@
-import React, { useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useRef } from "react";
+import { motion } from "framer-motion";
 import { useReveal } from "../../hooks/useReveal";
-import { EASE_OUT, EASE_INOUT } from "../../utils/motion";
+import { EASE_INOUT } from "../../utils/motion";
 import { FaEnvelope, FaLinkedin, FaGithub, FaDownload } from "react-icons/fa";
 import resumePdf from "../../assets/Resume.pdf";
 
@@ -9,50 +9,7 @@ function ContactSection({ theme = "default" }) {
   const isEmerald = theme === "emerald";
   const containerRef = useRef(null);
 
-  const [showForm, setShowForm] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  const [gotcha, setGotcha] = useState(""); // honeypot — hidden from real users
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
-
-  const formValid = /.+@.+\..+/.test(email) && message.trim().length > 0;
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formValid || status === "sending") return;
-    setStatus("sending");
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          role: "General",
-          subject: "Portfolio Inquiry",
-          message,
-          replyVia: "Email",
-          _gotcha: gotcha,
-          meta: { ua: navigator.userAgent, ts: Date.now() },
-        }),
-      });
-      if (!res.ok) throw new Error("Send failed");
-      setStatus("sent");
-      setName("");
-      setEmail("");
-      setMessage("");
-    } catch {
-      setStatus("error");
-    }
-  };
-
   useReveal(containerRef);
-
-  const accentText = isEmerald ? "text-emerald-400" : "text-purple-400";
-  const accentBorder = isEmerald
-    ? "focus:border-emerald-400/70"
-    : "focus:border-purple-400/70";
 
   return (
     <section
@@ -72,8 +29,7 @@ function ContactSection({ theme = "default" }) {
             way to reach me is directly below.
           </p>
 
-          {/* Tier 1 — primary, fast path */}
-          <div data-reveal="item" className="flex flex-wrap items-center justify-center gap-4 md:gap-6 mb-4">
+          <div data-reveal="item" className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
             <motion.a
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.98 }}
@@ -147,94 +103,6 @@ function ContactSection({ theme = "default" }) {
             </div>
           </div>
 
-          {/* Tier 2 — quiet, optional */}
-          <div className="mt-8">
-            <button
-              type="button"
-              onClick={() => setShowForm((v) => !v)}
-              className={`font-body text-sm text-gray-400 hover:${accentText} underline underline-offset-4 decoration-gray-600 hover:decoration-current transition-colors cursor-pointer`}
-            >
-              {showForm ? "Hide message form" : "Prefer to send a message instead?"}
-            </button>
-
-            <AnimatePresence>
-              {showForm && (
-                <motion.form
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.3, ease: EASE_OUT }}
-                  onSubmit={handleSubmit}
-                  className="mt-6 max-w-md mx-auto text-left overflow-hidden"
-                >
-                  <div className="space-y-3">
-                    {/* Honeypot: off-screen, hidden from AT and autofill.
-                        Real users never touch it; bots fill every field. */}
-                    <input
-                      type="text"
-                      name="_gotcha"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      aria-hidden="true"
-                      value={gotcha}
-                      onChange={(e) => setGotcha(e.target.value)}
-                      style={{
-                        position: "absolute",
-                        left: "-9999px",
-                        width: "1px",
-                        height: "1px",
-                        opacity: 0,
-                      }}
-                    />
-                    <input
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Your name"
-                      autoComplete="name"
-                      className={`w-full px-4 py-2.5 rounded-lg bg-zinc-900/60 border border-white/10 text-white text-sm placeholder:text-gray-500 outline-none ${accentBorder} transition-colors`}
-                    />
-                    <input
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      className={`w-full px-4 py-2.5 rounded-lg bg-zinc-900/60 border border-white/10 text-white text-sm placeholder:text-gray-500 outline-none ${accentBorder} transition-colors`}
-                    />
-                    <textarea
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder="What's this about?"
-                      rows={4}
-                      required
-                      className={`w-full px-4 py-2.5 rounded-lg bg-zinc-900/60 border border-white/10 text-white text-sm placeholder:text-gray-500 outline-none resize-none ${accentBorder} transition-colors`}
-                    />
-                  </div>
-
-                  <div className="mt-4 flex items-center gap-4">
-                    <button
-                      type="submit"
-                      disabled={!formValid || status === "sending"}
-                      className="px-5 py-2 rounded-lg bg-white/10 border border-white/15 text-white text-sm font-ui hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                    >
-                      {status === "sending" ? "Sending…" : "Send message"}
-                    </button>
-                    {status === "sent" && (
-                      <span className="text-sm text-emerald-400 font-body">
-                        Sent — I'll get back to you soon.
-                      </span>
-                    )}
-                    {status === "error" && (
-                      <span className="text-sm text-red-400 font-body">
-                        Something went wrong — try the email link instead.
-                      </span>
-                    )}
-                  </div>
-                </motion.form>
-              )}
-            </AnimatePresence>
-          </div>
         </div>
       </div>
     </section>
