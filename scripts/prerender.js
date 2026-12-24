@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getAllRoutes } from "./lib/routes.js";
 import { getProjects } from "./lib/projects.js";
+import { PROJECT_OVERVIEWS } from "../src/utils/projectOverviews.js";
 import { loadManifest, resolveAssetUrl } from "./lib/manifest.js";
 import {
   SITE_URL,
@@ -184,6 +185,10 @@ function buildRouteData({ manifest, projects }) {
 
     const project = projectBySlugAndBase.get(route);
     if (project) {
+      const overview = PROJECT_OVERVIEWS[project.slug];
+      if (!overview) {
+        throw new Error(`prerender: no overview for "${project.slug}" in projectOverviews.js`);
+      }
       const image = project.imageManifestKey
         ? `${SITE_URL}${resolveAssetUrl(manifest, project.imageManifestKey) ?? ""}`
         : DEFAULT_IMAGE;
@@ -198,6 +203,10 @@ function buildRouteData({ manifest, projects }) {
           h1: project.name,
           description: project.description,
           sections: [
+            `<section><h2>Overview</h2>${overview
+              .map((text) => `<p>${escapeHtml(text)}</p>`)
+              .join("")}</section>`,
+            section("Highlights", project.points.map(escapeHtml)),
             section("Tech Stack", project.tags.map(escapeHtml)),
             section(
               "Links",

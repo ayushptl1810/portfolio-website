@@ -10,6 +10,7 @@ import remarkGfm from "remark-gfm";
 import DeviceFrame from "../components/shared/DeviceFrame";
 import TerminalWindow from "../components/shared/TerminalWindow";
 import { slugify } from "../utils/slugify";
+import { PROJECT_OVERVIEWS } from "../utils/projectOverviews";
 
 // Helper for smart fallback
 const isAIProject = (tags) => {
@@ -240,6 +241,26 @@ const ProjectDetail = () => {
           </motion.div>
         </div>
 
+        {/* Overview: same text the prerendered HTML carries */}
+        <div className="w-full mb-8 bg-zinc-950/70 backdrop-blur-md border border-white/10 rounded-2xl p-8 shadow-xl">
+          <h2 className="text-2xl font-bold text-white mb-4 font-display">
+            Overview
+          </h2>
+          {PROJECT_OVERVIEWS[projectName]?.map((text) => (
+            <p key={text} className="text-gray-300 mb-4 leading-relaxed font-body">
+              {text}
+            </p>
+          ))}
+          <h2 className="text-xl font-bold text-white mt-6 mb-3 font-display">
+            Highlights
+          </h2>
+          <ul className="list-disc ml-5 space-y-2 text-gray-300 font-body">
+            {project.points?.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        </div>
+
         {/* README Section */}
         <motion.div
           className="w-full"
@@ -249,7 +270,7 @@ const ProjectDetail = () => {
         >
           <div className="bg-zinc-950/70 backdrop-blur-md border border-white/10 rounded-2xl p-8 shadow-xl">
             <h3 className="text-2xl font-bold text-white mb-6 font-display">
-              Project Details
+              README
             </h3>
 
             {loading && (
@@ -269,36 +290,7 @@ const ProjectDetail = () => {
                 </p>
                 <p className="text-gray-400 text-sm mb-4 font-body">{error}</p>
 
-                {/* Fallback: Show project details from ProjectList */}
-                <div className="mt-8 text-left max-w-4xl mx-auto">
-                  <h4 className="text-xl font-bold text-white mb-4 font-display">
-                    Project Overview
-                  </h4>
-                  <p className="text-gray-300 mb-6 font-body">
-                    {project.description}
-                  </p>
-
-                  {project.points && project.points.length > 0 && (
-                    <div className="mb-6">
-                      <h5 className="text-lg font-semibold text-white mb-3 font-ui">
-                        Key Features
-                      </h5>
-                      <ul className="space-y-2">
-                        {project.points.map((point, index) => (
-                          <li
-                            key={index}
-                            className="flex items-start space-x-3"
-                          >
-                            <span className="text-blue-400 mt-1">•</span>
-                            <span className="text-gray-300 text-sm font-body">
-                              {point}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
+                <div className="mt-8">
                   <div className="text-center font-body">
                     <p className="text-gray-300 text-sm mb-4 font-body">
                       No README content available for this project.

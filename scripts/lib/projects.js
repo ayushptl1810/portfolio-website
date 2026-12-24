@@ -61,8 +61,14 @@ function parseProjectBlock(block, importMap) {
         .join("/")
     : null;
 
+  const pointsSource = extractField(block, /points:\s*\[([\s\S]*?)\n\s*\],/);
+  const points = [...(pointsSource ?? "").matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(
+    (m) => m[1]
+  );
+
   return {
     name,
+    points,
     slug: slugify(name),
     description,
     github_url,
