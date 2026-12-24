@@ -50,18 +50,18 @@ const Footer = ({ theme = "purple", basePath = "" }) => {
           <button
             type="button"
             onClick={handleContactClick}
-            className={`text-xs font-ui uppercase tracking-widest text-gray-300 ${hoverColor} transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black`}
+            className={`min-h-11 min-w-11 text-xs font-ui uppercase tracking-widest text-gray-300 ${hoverColor} transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black`}
           >
             Contact
           </button>
-          <div className="flex items-center space-x-5">
-            <a href="https://github.com/ayushptl1810" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className={`text-gray-400 ${hoverColor} transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded`}>
+          <div className="flex items-center">
+            <a href="https://github.com/ayushptl1810" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className={`h-11 w-11 flex items-center justify-center text-gray-400 ${hoverColor} transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded`}>
               <FaGithub aria-hidden="true" size={18} />
             </a>
-            <a href="https://linkedin.com/in/ayushptl1810" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" className={`text-gray-400 ${hoverColor} transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded`}>
+            <a href="https://linkedin.com/in/ayushptl1810" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" className={`h-11 w-11 flex items-center justify-center text-gray-400 ${hoverColor} transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded`}>
               <FaLinkedin aria-hidden="true" size={18} />
             </a>
-            <a href="mailto:ayushptl1810@gmail.com" aria-label="Email Ayush" className={`text-gray-400 ${hoverColor} transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded`}>
+            <a href="mailto:ayushptl1810@gmail.com" aria-label="Email Ayush" className={`h-11 w-11 flex items-center justify-center text-gray-400 ${hoverColor} transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded`}>
               <FaEnvelope aria-hidden="true" size={18} />
             </a>
           </div>

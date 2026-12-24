@@ -54,7 +54,7 @@ function FluidMenu({ basePath = "" }) {
         aria-haspopup="true"
         aria-controls="site-menu"
         aria-label="Menu"
-        className="fixed top-6 right-6 z-[80] h-12 w-12 rounded-full border-2 border-white text-white flex items-center justify-center hover:bg-white hover:text-blue-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        className="fixed top-6 right-6 z-[80] h-12 w-12 rounded-full border-2 border-white bg-black/70 backdrop-blur-sm xl:bg-transparent xl:backdrop-blur-none text-white flex items-center justify-center hover:bg-white hover:text-blue-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
       >
         <motion.span
           animate={{ rotate: isOpen ? 180 : 0 }}
@@ -92,7 +92,7 @@ function FluidMenu({ basePath = "" }) {
                   onClick={() => handleSelect(item.path, item.label)}
                   aria-current={isActive ? "page" : undefined}
                   tabIndex={isOpen ? 0 : -1}
-                  className={`text-3xl md:text-5xl font-bold transition-colors font-display text-left cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black
+                  className={`py-1 text-3xl md:text-5xl font-bold transition-colors font-display text-left cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black
                           ${isActive ? "text-purple-400" : "text-white"}
                           hover:text-purple-300
                       `}

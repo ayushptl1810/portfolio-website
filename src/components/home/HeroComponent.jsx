@@ -51,12 +51,12 @@ function HeroComponent() {
     <>
       <div
         ref={containerRef}
-        className="w-full pt-6 pb-20 md:py-0 md:min-h-screen flex flex-col md:flex-row overflow-hidden relative"
+        className="w-full min-h-svh md:min-h-screen flex flex-col justify-center md:justify-start md:flex-row overflow-hidden relative"
       >
         {/* Text Content Left Side */}
         <motion.div
           ref={leftContentRef}
-          className="w-full md:w-1/2 flex flex-col items-start justify-center px-6 md:pl-20 text-white py-12 md:py-0 relative z-10"
+          className="w-full md:w-1/2 [@media(max-height:500px)]:!w-full flex flex-col items-start justify-center px-6 md:pl-10 lg:pl-20 text-white py-12 md:py-0 [@media(max-height:500px)]:!py-4 relative z-10"
         >
           {/* Greeting */}
           <div className="flex items-center mb-6">
@@ -67,7 +67,7 @@ function HeroComponent() {
 
           {/* Professional Role with Gradient */}
           <div className="mb-8">
-            <p className="text-4xl sm:text-5xl md:text-5xl lg:text-6xl leading-tight font-bold font-display">
+            <p className="text-4xl sm:text-5xl md:text-4xl lg:text-6xl leading-tight font-bold font-display">
               <TypedText
                 text="AI Engineer & Researcher"
                 delay={600}
@@ -85,7 +85,7 @@ function HeroComponent() {
           </p>
 
           {/* Connect Section */}
-          <div className="flex items-center space-x-4 md:space-x-8">
+          <div className="flex flex-wrap items-center gap-4 md:gap-8">
             <div className="hero-slide" style={{ animationDelay: "0.7s" }}>
             <motion.a
               whileHover={{ scale: 1.03 }}
@@ -93,7 +93,7 @@ function HeroComponent() {
               href={resumePdf}
               download="Ayush_Patel_Resume.pdf"
               aria-label="Download résumé (PDF)"
-              className="flex items-center space-x-3 px-6 py-3 md:px-8 md:py-4 border-2 border-white rounded-full text-white hover:bg-white hover:text-blue-900 transition-colors duration-300 text-base md:text-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              className="flex items-center space-x-3 whitespace-nowrap px-6 py-3 md:px-8 md:py-4 border-2 border-white rounded-full text-white hover:bg-white hover:text-blue-900 transition-colors duration-300 text-base md:text-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               <FaDownload aria-hidden="true" className="w-6 h-6 md:w-7 md:h-7" />
               <span className="font-ui">Download Resume</span>
@@ -101,7 +101,7 @@ function HeroComponent() {
             </div>
 
             {/* Social Icons */}
-            <div className="flex space-x-3 md:space-x-5">
+            <div className="flex gap-3 md:gap-5">
               <div className="hero-slide" style={{ animationDelay: "0.8s" }}>
               <motion.a
                 whileHover={{
@@ -173,10 +173,10 @@ function HeroComponent() {
           </div>
         </motion.div>
 
-        {/* The particle layer draws the portrait over this box */}
+        {/* The particle layer draws the portrait over this box; phones (narrow or short) have none */}
         <div
           id="face-slot"
-          className="order-first md:order-none w-full md:w-1/2 h-[46vh] md:h-screen flex items-end justify-center"
+          className="hidden md:flex [@media(max-height:500px)]:!hidden w-1/2 h-screen items-end justify-center"
         >
           <img src="/face.webp" alt="" className="face-fallback max-h-[90%] max-w-full" />
         </div>

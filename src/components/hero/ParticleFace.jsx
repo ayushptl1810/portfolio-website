@@ -135,6 +135,12 @@ const ParticleFace = () => {
         heroBottom = sections[0]?.getBoundingClientRect().top ?? h;
         stage = stageAt(Array.from(sections, (el) => el.getBoundingClientRect().top), h);
         if (reduced) stage = Math.round(stage);
+        // phones hide the slot: no portrait, just a sparse drift that gathers
+        // into the first section's shape
+        if (!slot.offsetWidth) {
+          away = Math.max(0, 1 - stage);
+          stage = Math.max(1, stage);
+        }
 
         uniforms.uFooter.value = document.querySelector("footer")?.getBoundingClientRect().top ?? 1e5;
 

@@ -184,7 +184,7 @@ function ProjectCard({ project, theme = "default" }) {
             >
               <Link
                 to={`${basePath}/projects/${slugify(name)}`}
-                className={`flex items-center justify-center gap-2 px-4 py-2 md:px-5 md:py-2.5 bg-gradient-to-r ${
+                className={`flex min-h-11 items-center justify-center gap-2 px-4 py-2 md:px-5 md:py-2.5 bg-gradient-to-r ${
                   isEmerald
                     ? "from-emerald-500 to-cyan-600"
                     : "from-blue-500 to-purple-600"
@@ -210,7 +210,7 @@ function ProjectCard({ project, theme = "default" }) {
                 href={github_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex items-center justify-center gap-2 px-4 py-2 md:px-5 md:py-2.5 border-2 border-white rounded-full text-white hover:bg-white ${
+                className={`flex min-h-11 items-center justify-center gap-2 px-4 py-2 md:px-5 md:py-2.5 border-2 border-white rounded-full text-white hover:bg-white ${
                   isEmerald ? "hover:text-emerald-900" : "hover:text-blue-900"
                 } transition-colors duration-300 text-sm md:text-base flex-1 min-w-[8.5rem]`}
               >
@@ -224,7 +224,7 @@ function ProjectCard({ project, theme = "default" }) {
                 href={demoHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex items-center justify-center gap-2 px-4 py-2 md:px-5 md:py-2.5 border-2 border-white rounded-full text-white hover:bg-white ${
+                className={`flex min-h-11 items-center justify-center gap-2 px-4 py-2 md:px-5 md:py-2.5 border-2 border-white rounded-full text-white hover:bg-white ${
                   isEmerald ? "hover:text-emerald-900" : "hover:text-blue-900"
                 } transition-all duration-300 text-sm md:text-base flex-1 min-w-[9rem]`}
               >
@@ -233,7 +233,7 @@ function ProjectCard({ project, theme = "default" }) {
               </a>
             ) : (
               <span
-                className="flex items-center justify-center gap-2 px-4 py-2 md:px-5 md:py-2.5 border-2 border-white/40 rounded-full text-white/60 cursor-not-allowed text-sm md:text-base flex-1 min-w-[9rem]"
+                className="flex min-h-11 items-center justify-center gap-2 px-4 py-2 md:px-5 md:py-2.5 border-2 border-white/40 rounded-full text-white/60 cursor-not-allowed text-sm md:text-base flex-1 min-w-[9rem]"
                 title="Live demo not available"
               >
                 <HiOutlineExternalLink className="w-4 h-4 md:w-5 md:h-5" />

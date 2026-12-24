@@ -6,6 +6,7 @@ import { FaGithub, FaExternalLinkAlt, FaArrowLeft } from "react-icons/fa";
 import { useReadme } from "../hooks/useReadme";
 import { ProjectList } from "../utils/ProjectList";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import DeviceFrame from "../components/shared/DeviceFrame";
 import TerminalWindow from "../components/shared/TerminalWindow";
 import { slugify } from "../utils/slugify";
@@ -155,7 +156,7 @@ const ProjectDetail = () => {
                 </h4>
 
                 {/* Tech Stack Grid */}
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2">
                   {project.tags?.map((tech, index) => (
                     <motion.div
                       key={index}
@@ -321,6 +322,7 @@ const ProjectDetail = () => {
             {readme && (
               <div className="prose prose-invert max-w-none text-gray-300 leading-relaxed">
                 <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
                   components={{
                     // Custom styling for different markdown elements
                     // README's own "# Title" renders as h2: the page already
