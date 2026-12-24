@@ -11,10 +11,7 @@ import { AllTechGroups } from "../utils/TechnologyGroups";
 import { ProjectList } from "../utils/ProjectList";
 
 function Home() {
-  // Zoom Trip, StackIt, Zentry, ToDo (web) + Virtual Teaching Assistant,
-  // Data Analyst Agent, and two more (AI) — one mixed showcase now that
-  // there's a single identity instead of two personas.
-  const featuredIds = ["web-2", "ai-1", "web-10", "ai-2"];
+  const featuredIds = ["constitution", "ambrosia", "aegis", "arfl"];
 
   usePageSEO();
   useScrollToContact();

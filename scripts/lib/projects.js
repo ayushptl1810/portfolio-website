@@ -78,26 +78,16 @@ export function getProjects() {
     "utf8"
   );
 
-  const webStart = source.indexOf("const WebProjectList");
-  const aiStart = source.indexOf("const AIProjectList");
-  const combinedStart = source.indexOf("const ProjectList = [...");
+  const start = source.indexOf("const ProjectList = [");
 
-  if (webStart === -1 || aiStart === -1 || combinedStart === -1) {
+  if (start === -1) {
     throw new Error(
-      "projects: could not locate WebProjectList/AIProjectList/ProjectList sections in ProjectList.js — update the parser if the file structure changed."
+      "projects: could not locate ProjectList in ProjectList.js — update the parser if the file structure changed."
     );
   }
 
-  const importMap = parseImportMap(source.slice(0, webStart));
-  const webSection = source.slice(webStart, aiStart);
-  const aiSection = source.slice(aiStart, combinedStart);
-
-  return {
-    web: splitProjectBlocks(webSection).map((block) =>
-      parseProjectBlock(block, importMap)
-    ),
-    ai: splitProjectBlocks(aiSection).map((block) =>
-      parseProjectBlock(block, importMap)
-    ),
-  };
+  const importMap = parseImportMap(source.slice(0, start));
+  return splitProjectBlocks(source.slice(start)).map((block) =>
+    parseProjectBlock(block, importMap)
+  );
 }

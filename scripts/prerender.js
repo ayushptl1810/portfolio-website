@@ -152,9 +152,9 @@ function renderFallbackContent({ h1, description, sections = [] }) {
   )}</h1><p>${escapeHtml(description)}</p>${sections.join("")}</main></div>`;
 }
 
-function buildRouteData({ manifest, webProjects, aiProjects }) {
+function buildRouteData({ manifest, projects }) {
   const projectBySlugAndBase = new Map();
-  for (const project of [...webProjects, ...aiProjects]) {
+  for (const project of projects) {
     projectBySlugAndBase.set(`/projects/${project.slug}`, project);
   }
 
@@ -233,7 +233,7 @@ function buildRouteData({ manifest, webProjects, aiProjects }) {
           description: staticMeta.description,
           sections: isAbout
             ? [profilesSection()]
-            : [projectsSection([...webProjects, ...aiProjects])],
+            : [projectsSection(projects)],
         }),
       };
     }
@@ -292,8 +292,8 @@ function main() {
 
   const baseHtml = fs.readFileSync(baseIndexPath, "utf8");
   const manifest = loadManifest(rootDir);
-  const { web: webProjects, ai: aiProjects } = getProjects();
-  const getRouteData = buildRouteData({ manifest, webProjects, aiProjects });
+  const projects = getProjects();
+  const getRouteData = buildRouteData({ manifest, projects });
   const routes = getAllRoutes();
 
   console.log(`prerender: rendering ${routes.length} routes...`);

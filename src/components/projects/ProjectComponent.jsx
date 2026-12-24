@@ -7,12 +7,6 @@ import { GSAP_EASE_OUT, EASE_OUT } from "../../utils/motion";
 import ProjectCard from "./ProjectCard";
 import IncomingTransition from "../../transitions/IncomingTransition";
 
-const FILTERS = [
-  { key: "all", label: "All" },
-  { key: "web", label: "Web" },
-  { key: "ai", label: "AI/ML" },
-];
-
 // Spring, not duration+easing — a fixed-duration tween always looks the
 // same regardless of how it's interrupted, which is what reads as
 // "mechanical." A spring is driven by physical velocity: it can be
@@ -28,19 +22,11 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
   const containerRef = useRef(null);
   const gridRef = useRef(null);
   const headerRef = useRef(null);
-  const [activeFilter, setActiveFilter] = React.useState("all");
 
-  const baseDataset =
+  const dataset =
     !Array.isArray(ids) || ids.length === 0 ?
       projectList
     : projectList.filter((p) => ids.includes(p.id));
-
-  // Filtering only applies to the full /projects listing — the homepage
-  // teaser always shows its curated featured set as-is.
-  const dataset =
-    onProjectsPage && activeFilter !== "all" ?
-      baseDataset.filter((p) => p.categories?.includes(activeFilter))
-    : baseDataset;
 
   React.useEffect(() => {
     const fromTransition = location.state?.fromTransition;
@@ -103,10 +89,6 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
     { scope: containerRef },
   );
 
-  const handleFilterClick = (key) => {
-    setActiveFilter(key);
-  };
-
   const basePath = "";
 
   const scrollToTop = () => {
@@ -158,37 +140,6 @@ function ProjectComponent({ ids, projectList = [], theme = "default" }) {
               Here are some of the projects I've built. Each one represents a
               unique challenge and learning experience.
             </p>
-
-            {onProjectsPage && (
-              <div className="flex items-center justify-center gap-2.5 mt-6 font-ui text-sm sm:text-base">
-                {FILTERS.map((f, i) => {
-                  const isActive = activeFilter === f.key;
-                  return (
-                    <React.Fragment key={f.key}>
-                      {i > 0 && <span className="text-gray-700">·</span>}
-                      <button
-                        type="button"
-                        onClick={() => handleFilterClick(f.key)}
-                        className={`relative pb-1 transition-colors duration-200 cursor-pointer ${
-                          isActive ? "text-white" : (
-                            "text-gray-500 hover:text-gray-300"
-                          )
-                        }`}
-                      >
-                        {f.label}
-                        {isActive && (
-                          <motion.span
-                            layoutId="project-filter-underline"
-                            className="absolute left-0 right-0 -bottom-0.5 h-px bg-white"
-                            transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                          />
-                        )}
-                      </button>
-                    </React.Fragment>
-                  );
-                })}
-              </div>
-            )}
           </div>
 
           <div

@@ -14,7 +14,7 @@ const ProjectComponent = lazy(
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-import { MixedProjectList } from "./utils/ProjectList";
+import { ProjectList } from "./utils/ProjectList";
 
 /**
  * BackgroundPrefetcher - Quietly imports other routes after initial load
@@ -55,7 +55,7 @@ function App() {
               <Route path="about" element={<About />} />
               <Route
                 path="projects"
-                element={<ProjectComponent projectList={MixedProjectList} />}
+                element={<ProjectComponent projectList={ProjectList} />}
               />
               <Route path="projects/:projectName" element={<ProjectDetail />} />
             </Route>
