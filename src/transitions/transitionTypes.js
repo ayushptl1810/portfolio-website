@@ -53,6 +53,6 @@ export const ANIMATION_TIMING = {
   OUTGOING_DURATION: 0.55,
   INCOMING_DURATION: 0.85,
   LABEL_FADE_DURATION: 0.25,
-  HOLD_DURATION: 100, // ms
+  HOLD_DURATION: 500, // ms, long enough to read the name the particles spell
   EASING: EASE_INOUT,
 };

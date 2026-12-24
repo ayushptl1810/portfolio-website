@@ -205,17 +205,19 @@ function ProjectCard({ project, theme = "default" }) {
               </Link>
             </motion.div>
 
-            <a
-              href={github_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`flex items-center justify-center gap-2 px-4 py-2 md:px-5 md:py-2.5 border-2 border-white rounded-full text-white hover:bg-white ${
-                isEmerald ? "hover:text-emerald-900" : "hover:text-blue-900"
-              } transition-colors duration-300 text-sm md:text-base flex-1 min-w-[8.5rem]`}
-            >
-              <FaGithub className="w-4 h-4 md:w-5 md:h-5" />
-              <span className="font-ui">GitHub</span>
-            </a>
+            {github_url && (
+              <a
+                href={github_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex items-center justify-center gap-2 px-4 py-2 md:px-5 md:py-2.5 border-2 border-white rounded-full text-white hover:bg-white ${
+                  isEmerald ? "hover:text-emerald-900" : "hover:text-blue-900"
+                } transition-colors duration-300 text-sm md:text-base flex-1 min-w-[8.5rem]`}
+              >
+                <FaGithub className="w-4 h-4 md:w-5 md:h-5" />
+                <span className="font-ui">GitHub</span>
+              </a>
+            )}
 
             {hasDemo ? (
               <a

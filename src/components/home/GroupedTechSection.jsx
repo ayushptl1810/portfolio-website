@@ -1,11 +1,9 @@
 import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import { gsap, ScrollTrigger } from "../../utils/gsapConfig";
-import { GSAP_EASE_OUT } from "../../utils/motion";
+import { useReveal } from "../../hooks/useReveal";
 
 function TechItem({ tech }) {
   return (
-    <div className="tech-item group flex items-center gap-2 cursor-default">
+    <div data-reveal="item" className="tech-item group flex items-center gap-2 cursor-default">
       <span className="text-base sm:text-lg text-gray-500 transition-colors duration-300 group-hover:text-white">
         <tech.icon />
       </span>
@@ -20,7 +18,7 @@ function TechItem({ tech }) {
 function GroupSection({ group }) {
   return (
     <div className="group-block">
-      <div className="mb-5 flex items-baseline gap-4">
+      <div data-reveal="item" className="mb-5 flex items-baseline gap-4">
         <h3 className="font-display text-xl sm:text-2xl font-bold text-white whitespace-nowrap">
           {group.label}
         </h3>
@@ -40,51 +38,20 @@ function GroupSection({ group }) {
 function GroupedTechSection({ groups = [], title, description }) {
   const containerRef = useRef(null);
 
-  useGSAP(
-    () => {
-      const blocks = containerRef.current.querySelectorAll(".group-block");
-      blocks.forEach((block) => {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: block,
-            start: "top 88%",
-            end: "top 60%",
-            scrub: 0.4,
-          },
-        });
-
-        tl.from(block.querySelector("h3"), {
-          opacity: 0,
-          x: -16,
-          duration: 0.45,
-          ease: GSAP_EASE_OUT,
-        }).from(
-          block.querySelectorAll(".tech-item"),
-          {
-            opacity: 0,
-            y: 10,
-            duration: 0.35,
-            stagger: 0.03,
-            ease: GSAP_EASE_OUT,
-          },
-          "-=0.2"
-        );
-      });
-    },
-    { scope: containerRef }
-  );
+  useReveal(containerRef);
 
   return (
     <div
       ref={containerRef}
+      data-shape
       className="w-full py-20 md:py-28 px-4 sm:px-6 md:px-8 overflow-x-hidden"
     >
       <div className="max-w-7xl mx-auto w-full">
         <div className="text-center mb-12 md:mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 md:mb-6 font-display">
+          <h2 data-reveal="head" className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 md:mb-6 font-display">
             {title}
           </h2>
-          <p className="text-base sm:text-lg md:text-xl text-gray-300 max-w-3xl mx-auto font-body">
+          <p data-reveal="item" className="text-base sm:text-lg md:text-xl text-gray-300 max-w-3xl mx-auto font-body">
             {description}
           </p>
         </div>

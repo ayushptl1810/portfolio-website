@@ -2,11 +2,11 @@ import React, { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import PageTransitionManager from "./transitions/PageTransitionManager";
 
-// Layouts
-const WebLayout = lazy(() => import("./layouts/WebLayout"));
+// The landing page ships in the main bundle so its entrance starts at once.
+import WebLayout from "./layouts/WebLayout";
+import Home from "./pages/Home";
 
-// Pages
-const Home = lazy(() => import("./pages/Home"));
+// Other pages load on demand
 const About = lazy(() => import("./pages/About"));
 const ProjectComponent = lazy(
   () => import("./components/projects/ProjectComponent"),
@@ -14,7 +14,7 @@ const ProjectComponent = lazy(
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-import { MixedProjectList } from "./utils/ProjectList";
+import { ProjectList } from "./utils/ProjectList";
 
 /**
  * BackgroundPrefetcher - Quietly imports other routes after initial load
@@ -28,20 +28,14 @@ const BackgroundPrefetcher = () => {
       import("./pages/About");
       import("./components/projects/ProjectComponent");
       import("./pages/ProjectDetail");
-      import("./pages/Home");
     }, 500);
     return () => clearTimeout(timer);
   }, []);
   return null;
 };
 
-const LoadingFallback = () => (
-  <div className="w-full h-screen bg-black flex items-center justify-center text-white font-display">
-    <div className="text-xl animate-pulse uppercase tracking-widest italic opacity-50">
-      Loading Sanctuary...
-    </div>
-  </div>
-);
+// Blank while a page chunk loads: no text ahead of the page's own entrance.
+const LoadingFallback = () => <div className="w-full h-screen bg-black" />;
 
 function App() {
   return (
@@ -55,7 +49,7 @@ function App() {
               <Route path="about" element={<About />} />
               <Route
                 path="projects"
-                element={<ProjectComponent projectList={MixedProjectList} />}
+                element={<ProjectComponent projectList={ProjectList} />}
               />
               <Route path="projects/:projectName" element={<ProjectDetail />} />
             </Route>

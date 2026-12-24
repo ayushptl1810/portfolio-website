@@ -13,6 +13,9 @@ function PageTransitionManager({ children }) {
     const config = getTransitionConfig(targetPath);
     setTransitionConfig({ ...config, path: targetPath });
     setIsTransitioning(true);
+    window.dispatchEvent(
+      new CustomEvent("pagetravel", { detail: { label: config.label, path: targetPath || "/" } }),
+    );
   };
 
   // Handle transition completion

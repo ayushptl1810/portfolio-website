@@ -61,7 +61,7 @@ function IncomingTransition() {
               ease: EASE_OUT,
             }}
           >
-            <span className="text-white text-[4rem] font-bold font-display">
+            <span className="transition-label text-white text-[4rem] font-bold font-display">
               {label}
             </span>
           </motion.div>

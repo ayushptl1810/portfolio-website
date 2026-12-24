@@ -30,23 +30,25 @@ html {
   scrollbar-width: none;
 }
 
-/* Particle field pulse (replaces per-particle JS tween). The browser pauses
-   CSS animations on hidden tabs automatically. --particle-opacity is set
-   inline per particle. */
-@keyframes particlePulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: var(--particle-opacity, 0.5);
-  }
-  50% {
-    transform: scale(1.2);
-    opacity: calc(var(--particle-opacity, 0.5) * 1.5);
-  }
+/* Hero portrait: still image only when WebGL is unavailable. */
+.face-fallback {
+  display: none;
+}
+.no-webgl .face-fallback {
+  display: block;
 }
 
-.particle {
-  animation: particlePulse 3s ease-in-out infinite;
+/* Hero buttons slide in from the left. */
+@keyframes heroSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-slide {
+    animation: heroSlide 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
 }
 
 /* ---- 404 bonfire scene (src/pages/NotFound.jsx) ---- */
@@ -129,4 +131,9 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .nf-anim { animation: none !important; }
+}
+
+/* the particles spell the page name instead */
+.swarm .transition-label {
+  visibility: hidden;
 }

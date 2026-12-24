@@ -23,7 +23,9 @@ function OutgoingTransition({ isActive, label, onComplete }) {
               duration: ANIMATION_TIMING.OUTGOING_DURATION,
               ease: ANIMATION_TIMING.EASING,
             }}
-            onAnimationComplete={() => {
+            onAnimationComplete={(finished) => {
+              // this also fires for the exit fade, which would navigate twice
+              if (finished.opacity === 0) return;
               // Hold for a moment, then complete
               setTimeout(() => {
                 onComplete();
@@ -44,7 +46,7 @@ function OutgoingTransition({ isActive, label, onComplete }) {
               ease: EASE_OUT,
             }}
           >
-            <span className="text-white text-[4rem] font-bold font-display">
+            <span className="transition-label text-white text-[4rem] font-bold font-display">
               {label}
             </span>
           </motion.div>
